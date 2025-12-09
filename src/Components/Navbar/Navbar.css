@@ -1,0 +1,179 @@
+/* Navbar.css */
+@import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Open+Sans:wght@400;600&display=swap');
+
+:root {
+  --primary-red: #B91C1C;
+  --cream-bg: #FEFBF6;
+  --accent-gold: #F59E0B;
+  --dark-text: #1F2937;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 5%;
+  background-color: #fff;
+  /* Red bottom border matching logo ring */
+  border-bottom: 4px solid var(--primary-red); 
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  font-family: 'Open Sans', sans-serif;
+}
+
+/* Logo & Text */
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.logo-img {
+  height: 70px;
+  width: auto;
+  border-radius: 50%;
+}
+
+.logo-text {
+  font-family: 'Merriweather', serif; /* Serif font for rustic feel */
+  font-size: 1.5rem;
+  color: var(--primary-red);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Menu Links */
+.nav-menu {
+  display: flex;
+  list-style: none;
+  gap: 30px;
+}
+
+.nav-menu li {
+    list-style: none; /* Ensure no bullets */
+}
+
+.nav-link {
+  text-decoration: none;
+  color: var(--dark-text);
+  font-weight: 600;
+  transition: color 0.3s;
+  cursor: pointer;
+}
+
+.nav-link:hover {
+  color: var(--primary-red);
+}
+
+/* Dropdown Container */
+.dropdown {
+  position: relative;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: white;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+  border-top: 3px solid var(--primary-red);
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0;
+}
+
+.dropdown-link {
+  text-decoration: none;
+  color: var(--dark-text);
+  padding: 10px 20px;
+  font-size: 0.95rem;
+}
+
+.dropdown-link:hover {
+  background-color: var(--cream-bg);
+  color: var(--primary-red);
+}
+
+/* Actions (Cart & Button) */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.cart-container {
+  position: relative;
+  font-size: 1.3rem;
+  color: var(--dark-text);
+}
+
+.cart-count {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  background-color: var(--primary-red); /* Red accent for count */
+  color: white;
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 50%;
+  font-weight: bold;
+}
+
+.btn-order {
+  background-color: var(--primary-red);
+  color: white;
+  padding: 10px 24px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-weight: bold;
+  transition: background 0.3s;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+
+.btn-order:hover {
+  background-color: #8B0000;
+}
+
+/* Mobile Responsiveness */
+.mobile-menu-icon {
+  display: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .nav-menu {
+    display: none;
+    flex-direction: column;
+    position: absolute;
+    top: 60px; /* Adjust based on navbar height */
+    left: 0;
+    width: 100%;
+    background-color: white;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    padding: 10px 0;
+  }
+  
+  .nav-menu.open {
+    display: flex; /* Shows menu when toggled */
+  }
+
+  .nav-menu li {
+    text-align: center;
+    padding: 10px 0;
+  }
+  
+  .dropdown-menu {
+      position: static; /* Stack dropdown in mobile */
+      box-shadow: none;
+  }
+
+  .mobile-menu-icon {
+    display: block;
+  }
+}
