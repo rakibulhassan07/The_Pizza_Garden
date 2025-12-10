@@ -2,10 +2,16 @@ import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import './Home.css'
 import useMenu from '../../Hooks/useMenu'
+import useHotDeals from '../../Hooks/useHotDeals'
+import { useCart } from '../../Context/CartContext'
+import AddToCartModal from '../AddToCartModal/AddToCartModal'
 
 const Home = () => {
   const [menu, loading] = useMenu()
+  const [hotDeals, hotDealsLoading] = useHotDeals()
   const [navigating, setNavigating] = useState(false)
+  const [modalItem, setModalItem] = useState(null)
+  const { addToCart } = useCart()
 
   const handleNavigation = (e, link) => {
     e.preventDefault()
@@ -15,8 +21,32 @@ const Home = () => {
     }, 1000)
   }
 
+  const handleOpenModal = (item) => {
+    setModalItem(item)
+  }
+
+  const handleCloseModal = () => {
+    setModalItem(null)
+  }
+
+  const handleAddToCart = (item, quantity = 1) => {
+    const currentPrice = item.discountedPrice || item.price
+    
+    const cartItem = {
+      name: item.name,
+      price: currentPrice,
+      size: null,
+      image: item.image,
+      category: item.category
+    }
+    
+    for (let i = 0; i < quantity; i++) {
+      addToCart(cartItem)
+    }
+  }
+
   // Show loading state
-  if (loading || navigating) { 
+  if (loading || hotDealsLoading || navigating) { 
     return (
       <div className="home-page">
         <div className="flex flex-col justify-center items-center min-h-screen bg-gradient-to-br from-cream-50 to-orange-50">
@@ -35,6 +65,9 @@ const Home = () => {
       </div>
     )
   }
+
+  // Filter Special Combo Offers
+  const comboOffers = menu.filter(item => item.category === 'Special Combo Offer')
 
   const menuCategories = [
     { name: 'Pizza', icon: '🍕', category: 'Pizza' },
@@ -76,6 +109,50 @@ const Home = () => {
         </div>
       </section>
 
+      {/* Hot Deals Section */}
+      {hotDeals.length > 0 && (
+        <section className="combo-offers-section">
+          <div className="section-header">
+            <h2 className="section-title">Hot Deals</h2>
+            <Link to="/hot-deals" className="view-all-link">
+              View All →
+            </Link>
+          </div>
+          <div className="combo-offers-grid">
+            {hotDeals.slice(0, 4).map((deal, index) => (
+              <div key={index} className="combo-offer-card">
+                <div className="combo-badge-home">HOT DEAL</div>
+                <img src={deal.image} alt={deal.name} className="combo-image" />
+                <div className="combo-details">
+                  <h3 className="combo-name">{deal.name}</h3>
+              
+                  
+                  {deal.items && deal.items.length > 0 && (
+                    <ul className="combo-items">
+                      {deal.items.slice(0, 3).map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                  
+                  <div className="combo-price-section">
+                    <span className="combo-discounted-price">{deal.price} BDT</span>
+                    <span className="combo-discount-badge">10% Discount</span>
+                  </div>
+                  
+                  <button 
+                    className="combo-add-btn"
+                    onClick={() => handleOpenModal(deal)}
+                  >
+                    Add to Cart
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Menu Categories Section */}
       <section className="menu-section">
         <h2 className="section-title">Explore Our Menu</h2>
@@ -92,6 +169,63 @@ const Home = () => {
           ))}
         </div>
       </section>
+ {/* Special Combo Offers Section */}
+      {comboOffers.length > 0 && (
+        <section className="combo-offers-section">
+          <div className="section-header">
+            <h2 className="section-title">Special Combo Offers</h2>
+            <Link to="/menu?category=Special Combo Offer" className="view-all-link">
+              View All →
+            </Link>
+          </div>
+          <div className="combo-offers-grid">
+            {comboOffers.slice(0, 4).map((combo, index) => (
+              <div key={index} className="combo-offer-card">
+                <div className="combo-badge-home">Special Offer</div>
+                <img src={combo.image} alt={combo.name} className="combo-image" />
+                <div className="combo-details">
+                  <h3 className="combo-name">{combo.name}</h3>
+              
+                  
+                  {combo.items && combo.items.length > 0 && (
+                    <ul className="combo-items">
+                      {combo.items.slice(0, 3).map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                  
+                  <div className="combo-price-section">
+                    {combo.originalPrice && (
+                      <span className="combo-original-price">{combo.originalPrice} BDT</span>
+                    )}
+                    <span className="combo-discounted-price">{combo.discountedPrice} BDT</span>
+                    {combo.discount && (
+                      <span className="combo-discount-badge">Save {combo.discount} BDT</span>
+                    )}
+                  </div>
+                  
+                  <button 
+                    className="combo-add-btn"
+                    onClick={() => handleOpenModal(combo)}
+                  >
+                    Add to Cart
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      {/* Add to Cart Modal */}
+      {modalItem && (
+        <AddToCartModal
+          item={modalItem}
+          selectedSize={null}
+          onClose={handleCloseModal}
+          onAddToCart={(quantity) => handleAddToCart(modalItem, quantity)}
+        />
+      )}
     </div>
   )
 }

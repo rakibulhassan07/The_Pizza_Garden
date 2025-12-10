@@ -32,7 +32,7 @@ const Navbar = () => {
           <Link to="/menu" className="nav-link">All Menu</Link>
         </li>
         <li>
-          <Link to="/offers" className="nav-link">Hot Deals</Link>
+          <Link to="/hot-deals" className="nav-link">Hot Deals</Link>
         </li>
         <li>
           <Link to="/about" className="nav-link">About Us</Link>

@@ -1,0 +1,85 @@
+[
+  {
+    "name": "BBQ Special Combo",
+    "description": "BBQ Pizza 14\", BBQ Sandwich 2pcs, French Fries, Soft Drinks 500 ML",
+    "items": [
+      "BBQ Pizza 14\"",
+      "BBQ Sandwich 2pcs",
+      "French Fries",
+      "Soft Drinks 500 ML"
+    ],
+    "originalPrice": 1188,
+    "discountedPrice": 999,
+    "category": "Special Combo Offer",
+    "image": "https://i.ibb.co/placeholder-bbq-combo.jpg",
+    "isAvailable": true,
+    "discount": 189
+  },
+  {
+    "name": "Green King Prawn Combo",
+    "description": "Green King Prawn Pizza 8\", Crispy Hot Wings 6pcs, Chicken Meatbox 2pcs, Soft Drinks 500ML",
+    "items": [
+      "Green King Prawn Pizza 8\"",
+      "Crispy Hot Wings 6pcs",
+      "Chicken Meatbox 2pcs",
+      "Soft Drinks 500ML"
+    ],
+    "originalPrice": 1188,
+    "discountedPrice": 999,
+    "category": "Special Combo Offer",
+    "image": "https://i.ibb.co/placeholder-prawn-combo.jpg",
+    "isAvailable": true,
+    "discount": 189
+  },
+  {
+    "name": "Mozzarella Loaded Combo",
+    "description": "Mozzarella Loaded Pizza 10\", Chicken Lollipop 6pcs, French Fries, Club Sandwich, Soft Drinks 500 ML",
+    "items": [
+      "Mozzarella Loaded Pizza 10\"",
+      "Chicken Lollipop 6pcs",
+      "French Fries",
+      "Club Sandwich",
+      "Soft Drinks 500 ML"
+    ],
+    "originalPrice": 1188,
+    "discountedPrice": 999,
+    "category": "Special Combo Offer",
+    "image": "https://i.ibb.co/placeholder-mozzarella-combo.jpg",
+    "isAvailable": true,
+    "discount": 189
+  },
+  {
+    "name": "Dominos Special Combo",
+    "description": "Dominos Pizza 10\", Momos 6pcs, Chicken Burger 2pcs, Nachos, Soft Drinks 500 ML",
+    "items": [
+      "Dominos Pizza 10\"",
+      "Momos 6pcs",
+      "Chicken Burger 2pcs",
+      "Nachos",
+      "Soft Drinks 500 ML"
+    ],
+    "originalPrice": 1188,
+    "discountedPrice": 999,
+    "category": "Special Combo Offer",
+    "image": "https://i.ibb.co/placeholder-dominos-combo.jpg",
+    "isAvailable": true,
+    "discount": 189
+  },
+  {
+    "name": "Sausage Special Combo",
+    "description": "Sausage Pizza 12\", Club Sandwich 2pcs, Nachos, French Fries, Soft Drinks 500 ML",
+    "items": [
+      "Sausage Pizza 12\"",
+      "Club Sandwich 2pcs",
+      "Nachos",
+      "French Fries",
+      "Soft Drinks 500 ML"
+    ],
+    "originalPrice": 1188,
+    "discountedPrice": 999,
+    "category": "Special Combo Offer",
+    "image": "https://i.ibb.co/placeholder-sausage-combo.jpg",
+    "isAvailable": true,
+    "discount": 189
+  }
+]

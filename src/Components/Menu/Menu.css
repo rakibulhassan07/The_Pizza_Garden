@@ -541,4 +541,140 @@
     padding: 7px 14px;
     font-size: 0.8rem;
   }
+  
+  .combo-card .item-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .combo-card .add-btn {
+    width: 100%;
+  }
+}
+
+/* Special Combo Offer Styles */
+.combo-card {
+  position: relative;
+  background: linear-gradient(135deg, #ffffff 0%, #fffbf0 100%);
+  border: 2px solid #F59E0B;
+}
+
+.combo-card:hover {
+  border-color: #B91C1C;
+  box-shadow: 0 10px 30px rgba(185, 28, 28, 0.15);
+}
+
+.combo-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: linear-gradient(135deg, #B91C1C, #DC2626);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(185, 28, 28, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.combo-items-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+  background: white;
+  border-radius: 8px;
+  padding: 12px;
+  border: 1px solid #E5E7EB;
+}
+
+.combo-items-list li {
+  font-size: clamp(0.75rem, 1.5vw, 0.85rem);
+  color: #374151;
+  margin: 6px 0;
+  padding-left: 5px;
+  line-height: 1.5;
+}
+
+.combo-items-list li::before {
+  content: '✓';
+  color: #B91C1C;
+  font-weight: bold;
+  margin-right: 8px;
+}
+
+.price-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+
+.original-price {
+  font-size: clamp(0.85rem, 1.5vw, 0.95rem);
+  color: #9CA3AF;
+  text-decoration: line-through;
+  font-weight: 500;
+}
+
+.combo-card .item-price {
+  font-size: clamp(1.2rem, 2vw, 1.4rem);
+  color: #B91C1C;
+  font-weight: 700;
+}
+
+.discount-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, #10B981, #059669);
+  color: white;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: clamp(0.7rem, 1.5vw, 0.75rem);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.combo-card .item-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #E5E7EB;
+}
+
+.combo-card .add-btn {
+  background: linear-gradient(135deg, #B91C1C, #DC2626);
+  padding: 10px 20px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.2);
+}
+
+.combo-card .add-btn:hover {
+  background: linear-gradient(135deg, #991B1B, #B91C1C);
+  box-shadow: 0 6px 16px rgba(185, 28, 28, 0.3);
+}
+
+@media (max-width: 768px) {
+  .combo-badge {
+    font-size: 0.65rem;
+    padding: 4px 8px;
+  }
+  
+  .combo-items-list {
+    padding: 8px;
+  }
+  
+  .combo-items-list li {
+    font-size: 0.7rem;
+    margin: 4px 0;
+  }
+  
+  .discount-badge {
+    font-size: 0.65rem;
+    padding: 2px 6px;
+  }
 }

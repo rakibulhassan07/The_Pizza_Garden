@@ -29,6 +29,7 @@ async function run() {
     const database = client.db("thePizzaGardenDB");
     const menuCollection = database.collection("menu");
     const ordersCollection = database.collection("orders");
+    const hotDealsCollection = database.collection("HotDeals");
 
     // Menu API endpoint
     app.get('/menu', async (req, res) => {
@@ -37,6 +38,16 @@ async function run() {
         res.send(result);
       } catch (error) {
         res.status(500).send({ message: 'Error fetching menu data', error });
+      }
+    });
+
+    // Hot Deals API endpoint
+    app.get('/hot-deals', async (req, res) => {
+      try {
+        const result = await hotDealsCollection.find().toArray();
+        res.send(result);
+      } catch (error) {
+        res.status(500).send({ message: 'Error fetching hot deals data', error });
       }
     });
 

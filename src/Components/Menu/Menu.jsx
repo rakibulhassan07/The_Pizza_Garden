@@ -25,6 +25,7 @@ const Menu = () => {
 
   const categories = [
     'All Categories',
+    'Special Combo Offer',
     'Pizza',
     'Pasta',
     'Chowmeine',
@@ -61,7 +62,10 @@ const Menu = () => {
 
   const handleAddToCart = (item, quantity = 1) => {
     const currentSize = selectedSizes[item.name] || (item.hasSizes ? '8"' : null)
-    const currentPrice = item.hasSizes ? item.prices[currentSize] : item.price
+    // Handle price for combo offers with discountedPrice, regular items with hasSizes, or standard price
+    const currentPrice = item.hasSizes 
+      ? item.prices[currentSize] 
+      : (item.discountedPrice || item.price)
     
     const cartItem = {
       name: item.name,
@@ -151,15 +155,24 @@ const Menu = () => {
               <div className="menu-items-grid">
                 {items.map((item, index) => {
                   const currentSize = selectedSizes[item.name] || (item.hasSizes ? '8"' : null)
-                  const currentPrice = item.hasSizes ? item.prices[currentSize] : item.price
+                  const currentPrice = item.hasSizes ? item.prices[currentSize] : (item.discountedPrice || item.price)
+                  const isSpecialCombo = item.category === 'Special Combo Offer'
                   
                   return (
-                    <div key={`${item.name}-${index}`} className="menu-item-card">
+                    <div key={`${item.name}-${index}`} className={`menu-item-card ${isSpecialCombo ? 'combo-card' : ''}`}>
+                      {isSpecialCombo && <div className="combo-badge">Special Offer</div>}
                       <img src={item.image} alt={item.name} className="item-image" />
                       <div className="item-details">
                         <h3 className="item-name">{item.name}</h3>
-                        {item.description && (
-                          <p className="item-description">{item.description}</p>
+                        
+                        
+                        {/* Combo Items List */}
+                        {isSpecialCombo && item.items && item.items.length > 0 && (
+                          <ul className="combo-items-list">
+                            {item.items.map((comboItem, idx) => (
+                              <li key={idx}>{comboItem}</li>
+                            ))}
+                          </ul>
                         )}
                         
                         {/* Size Selection for Pizza */}
@@ -178,7 +191,17 @@ const Menu = () => {
                         )}
                         
                         <div className="item-footer">
-                          <span className="item-price">{currentPrice} BDT</span>
+                          {isSpecialCombo && item.originalPrice && item.discountedPrice ? (
+                            <div className="price-container">
+                              <span className="original-price">{item.originalPrice} BDT</span>
+                              <span className="item-price">{item.discountedPrice} BDT</span>
+                              {item.discount && (
+                                <span className="discount-badge">Save {item.discount} BDT</span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="item-price">{currentPrice} BDT</span>
+                          )}
                           <button className="add-btn" onClick={() => handleOpenModal(item)}>Add</button>
                         </div>
                       </div>

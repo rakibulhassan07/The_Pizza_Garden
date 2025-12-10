@@ -6,7 +6,9 @@ const AddToCartModal = ({ item, selectedSize, onClose, onAddToCart }) => {
   const [quantity, setQuantity] = useState(1)
   const navigate = useNavigate()
   
-  const currentPrice = item.hasSizes ? item.prices[selectedSize] : item.price
+  const currentPrice = item.hasSizes 
+    ? item.prices[selectedSize] 
+    : (item.discountedPrice || item.price)
   const total = currentPrice * quantity
 
   const handleDecrease = () => {
