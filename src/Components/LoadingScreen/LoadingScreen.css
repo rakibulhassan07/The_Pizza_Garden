@@ -1,0 +1,180 @@
+.loading-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  transition: opacity 0.5s ease-out;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+}
+
+.pizza-circle {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.pizza-inner {
+  width: 120px;
+  height: 120px;
+  background: linear-gradient(135deg, #FF6B35, #F7931E);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 10px 40px rgba(255, 107, 53, 0.4),
+              0 0 0 8px rgba(255, 107, 53, 0.1);
+  animation: pizzaFloat 2s ease-in-out infinite;
+  z-index: 2;
+}
+
+.pizza-icon {
+  width: 80px;
+  height: 80px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.pizza-ring {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border: 3px solid;
+  border-color: #FF6B35 transparent #F7931E transparent;
+  border-radius: 50%;
+  animation: pizzaRotate 1.5s linear infinite;
+  z-index: 1;
+}
+
+@keyframes pizzaFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pizzaRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.brand-container {
+  text-align: center;
+  animation: fadeInUp 0.6s ease-out 0.3s both;
+}
+
+.loading-text {
+  font-size: 2.8rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.loading-subtitle {
+  font-size: 1rem;
+  font-weight: 400;
+  color: #FF6B35;
+  margin: 8px 0 0 0;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.loading-progress {
+  width: 200px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  overflow: hidden;
+  animation: fadeInUp 0.6s ease-out 0.5s both;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #FF6B35, #F7931E, #FFD93D);
+  border-radius: 10px;
+  animation: progressLoad 2s ease-in-out forwards;
+  box-shadow: 0 0 10px rgba(255, 107, 53, 0.5);
+}
+
+@keyframes progressLoad {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.loading-screen.fade-out {
+  opacity: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .pizza-circle {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .pizza-inner {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .pizza-icon {
+    width: 70px;
+    height: 70px;
+  }
+  
+  .pizza-ring {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .loading-text {
+    font-size: 2rem;
+  }
+  
+  .loading-subtitle {
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+  }
+  
+  .loading-progress {
+    width: 150px;
+  }
+}

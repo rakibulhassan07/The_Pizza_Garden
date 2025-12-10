@@ -10,6 +10,7 @@ import Menu from './Components/Menu/Menu.jsx'
 import Cart from './Components/Cart/Cart.jsx'
 import Checkout from './Components/Checkout/Checkout.jsx'
 import HotDeals from './Components/HotDeals/HotDeals.jsx'
+import AboutUs from './Components/AboutUs/AboutUs.jsx'
 
 // Create a client
 const queryClient = new QueryClient()
@@ -30,6 +31,10 @@ const router = createBrowserRouter([
       {
         path: '/hot-deals',
         element: <HotDeals />
+      },
+      {
+        path: '/about',
+        element: <AboutUs />
       },
       {
         path: '/cart',
