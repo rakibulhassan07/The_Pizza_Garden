@@ -103,10 +103,18 @@
 
 .footer-bottom {
   text-align: center;
-  margin-top: 2rem;
-  padding-top: 1.5rem;
+  margin: 2rem auto 0;
+  padding: 1.5rem 1rem;
   border-top: 1px solid #333333;
   color: #999999;
+  width: 100%;
+}
+
+.footer-bottom p {
+  margin: 0 auto;
+  text-align: center;
+  color: #999999;
+  line-height: 1.8;
 }
 
 /* Responsive */

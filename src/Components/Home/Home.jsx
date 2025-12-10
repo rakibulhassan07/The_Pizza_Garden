@@ -16,7 +16,7 @@ const Home = () => {
   }
 
   // Show loading state
-  if (loading || navigating) {
+  if (loading || navigating) { 
     return (
       <div className="home-page">
         <div className="flex flex-col justify-center items-center min-h-screen bg-gradient-to-br from-cream-50 to-orange-50">
