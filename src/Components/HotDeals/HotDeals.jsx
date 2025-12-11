@@ -1,7 +1,10 @@
-import { Link } from 'react-router-dom'
-import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useState, useContext } from 'react'
+import { AuthContext } from '../../provider/AuthProvider'
+import Swal from 'sweetalert2'
 import './HotDeals.css'
 import useHotDeals from '../../Hooks/useHotDeals'
+import useAdmin from '../../Hooks/useAdmin'
 import { useCart } from '../../Context/CartContext'
 import AddToCartModal from '../AddToCartModal/AddToCartModal'
 
@@ -9,8 +12,24 @@ const HotDeals = () => {
   const [hotDeals, loading] = useHotDeals()
   const [modalItem, setModalItem] = useState(null)
   const { addToCart } = useCart()
+  const { user } = useContext(AuthContext)
+  const [isAdmin] = useAdmin()
+  const navigate = useNavigate()
 
   const handleOpenModal = (item) => {
+    if (!user) {
+      navigate('/login', { state: { from: location } })
+      return
+    }
+    if (isAdmin) {
+      Swal.fire({
+        icon: 'info',
+        title: 'Admin Account',
+        text: 'Admins cannot add items to cart. Please use a customer account to place orders.',
+        confirmButtonColor: '#dc2626'
+      })
+      return
+    }
     setModalItem(item)
   }
 

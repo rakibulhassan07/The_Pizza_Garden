@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useState, useContext } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { AuthContext } from '../../provider/AuthProvider'
 import './AddToCartModal.css'
 
 const AddToCartModal = ({ item, selectedSize, onClose, onAddToCart }) => {
   const [quantity, setQuantity] = useState(1)
   const navigate = useNavigate()
+  const { user } = useContext(AuthContext)
   
   const currentPrice = item.hasSizes 
     ? item.prices[selectedSize] 
@@ -22,6 +24,11 @@ const AddToCartModal = ({ item, selectedSize, onClose, onAddToCart }) => {
   }
 
   const handleAddToCart = () => {
+    if (!user) {
+      onClose()
+      navigate('/login')
+      return
+    }
     onAddToCart(quantity)
     onClose()
     navigate('/cart')

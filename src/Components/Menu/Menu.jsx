@@ -1,7 +1,10 @@
-import { useState, useEffect } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useState, useEffect, useContext } from 'react'
+import { useSearchParams, useNavigate } from 'react-router-dom'
+import { AuthContext } from '../../provider/AuthProvider'
+import Swal from 'sweetalert2'
 import './Menu.css'
 import useMenu from '../../Hooks/useMenu'
+import useAdmin from '../../Hooks/useAdmin'
 import { useCart } from '../../Context/CartContext'
 import AddToCartModal from '../AddToCartModal/AddToCartModal'
 
@@ -10,6 +13,9 @@ const Menu = () => {
   const [searchParams] = useSearchParams()
   const categoryFromUrl = searchParams.get('category')
   const { addToCart } = useCart()
+  const { user } = useContext(AuthContext)
+  const [isAdmin] = useAdmin()
+  const navigate = useNavigate()
   
   const [selectedCategory, setSelectedCategory] = useState('All Categories')
   const [searchQuery, setSearchQuery] = useState('')
@@ -53,6 +59,19 @@ const Menu = () => {
   }
 
   const handleOpenModal = (item) => {
+    if (!user) {
+      navigate('/login', { state: { from: location } })
+      return
+    }
+    if (isAdmin) {
+      Swal.fire({
+        icon: 'info',
+        title: 'Admin Account',
+        text: 'Admins cannot add items to cart. Please use a customer account to place orders.',
+        confirmButtonColor: '#dc2626'
+      })
+      return
+    }
     setModalItem(item)
   }
 
