@@ -8,6 +8,7 @@ const AdminRoute = ({ children }) => {
     const [isAdmin, isAdminLoading] = useAdmin();
     const location = useLocation();
     
+    // Show loading while checking authentication and admin status
     if (loading || isAdminLoading) {
         return (
             <div className="flex justify-center items-center min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
@@ -21,12 +22,18 @@ const AdminRoute = ({ children }) => {
         );
     }
 
-    if (user && isAdmin) {
-        return children;
+    // First check: User must be logged in
+    if (!user) {
+        return <Navigate to='/' state={{ from: location }} replace />;
+    }
+
+    // Second check: User must be an admin
+    if (!isAdmin) {
+        return <Navigate to='/' state={{ from: location }} replace />;
     }
     
-    // If not admin, redirect to home
-    return <Navigate to='/' state={{ from: location }} replace />;
+    // Both checks passed: user is logged in AND is an admin
+    return children;
 };
 
 export default AdminRoute;

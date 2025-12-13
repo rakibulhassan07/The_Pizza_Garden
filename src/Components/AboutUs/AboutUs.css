@@ -452,6 +452,123 @@
   color: #991B1B;
 }
 
+/* Admin Card Small */
+.admin-card-small {
+  padding: 25px 20px !important;
+  max-width: 200px;
+  margin: 0 auto;
+}
+
+.admin-icon-small {
+  font-size: 2rem !important;
+  margin-bottom: 10px !important;
+}
+
+.admin-card-small h3 {
+  font-size: 1.1rem !important;
+  margin: 0 0 8px 0 !important;
+}
+
+.admin-card-small p {
+  font-size: 0.85rem !important;
+  margin: 5px 0 !important;
+}
+
+/* Admin Login Section */
+.admin-login-section {
+  background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+  padding: clamp(60px, 8vw, 80px) clamp(20px, 5vw, 5%);
+}
+
+.admin-login-container {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.admin-login-card {
+  background: white;
+  border-radius: 20px;
+  padding: clamp(40px, 6vw, 60px);
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+  border: 3px solid var(--accent-gold);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.admin-login-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15);
+}
+
+.admin-login-icon {
+  font-size: clamp(3rem, 6vw, 4rem);
+  margin-bottom: 20px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.admin-login-icon:hover {
+  transform: scale(1.2) rotate(5deg);
+  filter: drop-shadow(0 0 20px rgba(220, 38, 38, 0.5));
+}
+
+.admin-login-icon:active {
+  transform: scale(1.1) rotate(0deg);
+}
+
+.admin-login-title {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  color: var(--dark-text);
+  margin: 0 0 15px 0;
+}
+
+.admin-login-text {
+  font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+  color: #6B7280;
+  line-height: 1.6;
+  margin: 0 0 30px 0;
+}
+
+.admin-login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--primary-red) 0%, #DC2626 100%);
+  color: white;
+  border: none;
+  padding: 16px 40px;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(185, 28, 28, 0.3);
+}
+
+.admin-login-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(185, 28, 28, 0.4);
+  background: linear-gradient(135deg, #991B1B 0%, var(--primary-red) 100%);
+}
+
+.admin-login-btn:active {
+  transform: translateY(0);
+}
+
+.admin-login-btn-icon {
+  font-size: 1.2rem;
+}
+
+.admin-login-note {
+  margin: 20px 0 0 0;
+  font-size: 0.9rem;
+  color: #9CA3AF;
+  font-style: italic;
+}
+
 /* CTA Section */
 .cta-section {
   background: linear-gradient(135deg, var(--primary-red) 0%, #DC2626 100%);

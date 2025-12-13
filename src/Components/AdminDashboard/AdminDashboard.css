@@ -213,6 +213,12 @@
   border-bottom: 2px solid #f3f4f6;
 }
 
+.section-header > div {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .section-header h2 {
   font-size: 1.5rem;
   font-weight: 700;
@@ -226,6 +232,32 @@
   font-weight: 600;
   color: #6b7280;
   font-size: 0.875rem;
+}
+
+.add-admin-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
+}
+
+.add-admin-btn:hover {
+  background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+  transform: translateY(-2px);
+}
+
+.add-admin-btn:active {
+  transform: translateY(0);
 }
 
 .users-table-container {

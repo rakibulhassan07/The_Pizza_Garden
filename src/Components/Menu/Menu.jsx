@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext } from 'react'
-import { useSearchParams, useNavigate } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { AuthContext } from '../../provider/AuthProvider'
 import Swal from 'sweetalert2'
 import './Menu.css'
@@ -15,7 +15,6 @@ const Menu = () => {
   const { addToCart } = useCart()
   const { user } = useContext(AuthContext)
   const [isAdmin] = useAdmin()
-  const navigate = useNavigate()
   
   const [selectedCategory, setSelectedCategory] = useState('All Categories')
   const [searchQuery, setSearchQuery] = useState('')
@@ -59,15 +58,11 @@ const Menu = () => {
   }
 
   const handleOpenModal = (item) => {
-    if (!user) {
-      navigate('/login', { state: { from: location } })
-      return
-    }
-    if (isAdmin) {
+    if (user && isAdmin) {
       Swal.fire({
         icon: 'info',
         title: 'Admin Account',
-        text: 'Admins cannot add items to cart. Please use a customer account to place orders.',
+        text: 'Admins cannot add items to cart. This feature is for customers only.',
         confirmButtonColor: '#dc2626'
       })
       return

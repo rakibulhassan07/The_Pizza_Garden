@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useState, useContext } from 'react'
 import { AuthContext } from '../../provider/AuthProvider'
 import Swal from 'sweetalert2'
@@ -14,18 +14,13 @@ const HotDeals = () => {
   const { addToCart } = useCart()
   const { user } = useContext(AuthContext)
   const [isAdmin] = useAdmin()
-  const navigate = useNavigate()
 
   const handleOpenModal = (item) => {
-    if (!user) {
-      navigate('/login', { state: { from: location } })
-      return
-    }
-    if (isAdmin) {
+    if (user && isAdmin) {
       Swal.fire({
         icon: 'info',
         title: 'Admin Account',
-        text: 'Admins cannot add items to cart. Please use a customer account to place orders.',
+        text: 'Admins cannot add items to cart. This feature is for customers only.',
         confirmButtonColor: '#dc2626'
       })
       return

@@ -61,8 +61,8 @@ const Navbar = () => {
 
       {/* 3. Cart & CTA Section */}
       <div className="nav-actions">
-        {/* Login Button or User Profile */}
-        {user ? (
+        {/* User Profile - Only show if logged in */}
+        {user && (
           <div className="user-profile-container">
             <div 
               className="user-profile" 
@@ -105,15 +105,10 @@ const Navbar = () => {
               </div>
             )}
           </div>
-        ) : (
-          <button onClick={handleLoginClick} className="login-btn">
-            <FaUser className="login-icon" />
-            <span>Login</span>
-          </button>
         )}
 
-        {/* Cart Icon - Only show when user is logged in and not an admin */}
-        {user && !isAdmin && (
+        {/* Cart Icon - Show for everyone except admins */}
+        {!isAdmin && (
           <Link to="/cart" className="cart-container">
             <FaShoppingCart />
             <span className="cart-count">{getCartCount()}</span>

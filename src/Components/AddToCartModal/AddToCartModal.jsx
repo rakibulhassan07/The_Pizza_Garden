@@ -1,12 +1,15 @@
 import { useState, useContext } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AuthContext } from '../../provider/AuthProvider'
+import useAdmin from '../../Hooks/useAdmin'
+import Swal from 'sweetalert2'
 import './AddToCartModal.css'
 
 const AddToCartModal = ({ item, selectedSize, onClose, onAddToCart }) => {
   const [quantity, setQuantity] = useState(1)
   const navigate = useNavigate()
   const { user } = useContext(AuthContext)
+  const [isAdmin] = useAdmin()
   
   const currentPrice = item.hasSizes 
     ? item.prices[selectedSize] 
@@ -24,9 +27,14 @@ const AddToCartModal = ({ item, selectedSize, onClose, onAddToCart }) => {
   }
 
   const handleAddToCart = () => {
-    if (!user) {
+    if (user && isAdmin) {
       onClose()
-      navigate('/login')
+      Swal.fire({
+        icon: 'info',
+        title: 'Admin Account',
+        text: 'Admins cannot add items to cart. This feature is for customers only.',
+        confirmButtonColor: '#dc2626'
+      })
       return
     }
     onAddToCart(quantity)

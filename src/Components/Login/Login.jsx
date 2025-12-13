@@ -13,55 +13,63 @@ const Login = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const GoogleProvider= new GoogleAuthProvider();
-    const from = location.state?.from?.pathname || '/';
-     const axiosPublic = useAxiosPublic();
+    const from = location.state?.from?.pathname || '/admin/dashboard';
+    const axiosPublic = useAxiosPublic();
+    
     const handleGoogleSignIn = () => {
         signInWithPopup(auth, GoogleProvider)
-            .then((result) => {
-                const userInfo = {
-                    name: result.user?.displayName,
-                    email: result.user?.email,
-                    photo: result.user?.photoURL,
-                    role: 'Customer'
-                }
+            .then(async (result) => {
+                const userEmail = result.user?.email;
                 
-                axiosPublic.post('/users', userInfo)
-                    .then((response) => {
-                        if (response.data.insertedId) {
-                            // User successfully signed in and data saved
-                            Swal.fire({
-                                title: "Success!",
-                                text: "Login Successful",
-                                icon: "success",
-                                confirmButtonText: "OK"
-                            });
-                            
-                            setTimeout(() => {
-                                navigate(from, { replace: true });
-                            }, 2000);
-                        } else {
-                            // User already exists, show success message and navigate
-                            Swal.fire({
-                                title: "Welcome Back!",
-                                text: "Login Successful",
-                                icon: "success",
-                                confirmButtonText: "OK"
-                            });
-                            
-                            setTimeout(() => {
-                                navigate(from, { replace: true });
-                            }, 2000);
-                        }
-                    })
-                    .catch((error) => {
-                        console.error('Database error:', error);
+                try {
+                    // Check if user exists and is admin
+                    const response = await axiosPublic.get(`/users/admin/${userEmail}`);
+                    
+                    if (response.data?.admin) {
+                        // User is admin, update their info in database
+                        const userInfo = {
+                            name: result.user?.displayName,
+                            email: result.user?.email,
+                            photo: result.user?.photoURL,
+                            role: 'admin'
+                        };
+                        
+                        await axiosPublic.post('/users', userInfo);
+                        
+                        // Allow login
                         Swal.fire({
-                            title: "Error!",
-                            text: "Failed to save user data. Please try again.",
+                            title: "Welcome Admin!",
+                            text: "Login Successful",
+                            icon: "success",
+                            confirmButtonText: "OK",
+                            timer: 2000
+                        });
+                        
+                        setTimeout(() => {
+                            navigate(from, { replace: true });
+                        }, 2000);
+                    } else {
+                        // User is not admin, sign them out and deny access
+                        await auth.signOut();
+                        
+                        Swal.fire({
+                            title: "Access Denied!",
+                            text: "Only administrators can log in to this system. Customers can browse and order without logging in.",
                             icon: "error",
                             confirmButtonText: "OK"
                         });
+                    }
+                } catch (error) {
+                    // User doesn't exist in database
+                    await auth.signOut();
+                    
+                    Swal.fire({
+                        title: "Access Denied!",
+                        text: "You are not registered as an administrator.",
+                        icon: "error",
+                        confirmButtonText: "OK"
                     });
+                }
             })
             .catch((error) => {
                 // Handle sign-in errors
@@ -107,12 +115,15 @@ const Login = () => {
                     <div className="hidden lg:flex lg:w-1/2 items-center justify-center p-8 bg-gradient-to-br from-orange-50 to-red-100">
                         <div className="text-center">
                             <div className="mx-auto h-32 w-32 bg-orange-600 rounded-full flex items-center justify-center mb-6">
-                                <svg className="h-16 w-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
+                                <span className="text-6xl">🔐</span>
                             </div>
-                            <h3 className="text-2xl font-bold text-gray-800 mb-4">Welcome to The Pizza Garden</h3>
-                            <p className="text-gray-600 text-lg">Your favorite pizza, just a click away</p>
+                            <h3 className="text-2xl font-bold text-gray-800 mb-4">Administrator Access</h3>
+                            <p className="text-gray-600 text-lg">Only for authorized administrators</p>
+                            <div className="mt-6 p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded text-left">
+                                <p className="text-sm text-yellow-700">
+                                    ⚠️ This login is restricted to administrators only. Customers can browse and order without logging in.
+                                </p>
+                            </div>
                         </div>
                     </div>
                     
@@ -120,12 +131,17 @@ const Login = () => {
                     <div className="w-full lg:w-1/2 p-8 lg:p-12">
                         <div className="max-w-md mx-auto">
                             <h2 className="text-3xl font-bold text-gray-800 mb-8 text-center">
-                                Sign In
+                                Admin Sign In
                             </h2>
                             
                             <div className="mb-8 space-y-4">
+                                <div className="p-4 bg-red-50 border border-red-200 rounded-lg mb-6">
+                                    <p className="text-center text-red-700 font-medium">
+                                        🔒 Admin Access Only
+                                    </p>
+                                </div>
                                 <p className="text-center text-gray-600 mb-6">
-                                    Sign in with your Google account
+                                    Sign in with your authorized Google account
                                 </p>
                                 
                                 {/* Google Sign In */}
@@ -134,7 +150,7 @@ const Login = () => {
                                     className="w-full flex items-center justify-center px-6 py-4 border border-gray-300 rounded-lg shadow-sm bg-white text-gray-700 font-medium hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all duration-200"
                                 >
                                     <FcGoogle className="h-6 w-6 mr-3" />
-                                    Continue with Google
+                                    Sign in as Admin
                                 </button>
                             </div>
 

@@ -61,16 +61,30 @@ async function run() {
         const existingUser = await usersCollection.findOne({ email: user.email });
         
         if (existingUser) {
-          // User already exists, return without inserting
+          // User exists, update their name and photo if they've changed (from Google login)
+          const updateDoc = {
+            $set: {
+              name: user.name,
+              photo: user.photo,
+              updatedAt: new Date()
+            }
+          };
+          
+          await usersCollection.updateOne({ email: user.email }, updateDoc);
+          
+          // Return updated user with existing role preserved
+          const updatedUser = await usersCollection.findOne({ email: user.email });
+          
           res.send({ 
-            message: 'User already exists',
+            message: 'User information updated',
             insertedId: null,
-            user: existingUser 
+            user: updatedUser 
           });
         } else {
-          // New user, insert into database
+          // New user, insert into database with default role
           const newUser = {
             ...user,
+            role: user.role || 'Customer',
             createdAt: new Date(),
             updatedAt: new Date()
           };
@@ -148,6 +162,144 @@ async function run() {
       }
     });
 
+    // Make first admin - SPECIAL ENDPOINT (Use only once to create first admin)
+    // To use: POST to /users/make-first-admin with { email: "youremail@example.com" }
+    app.post('/users/make-first-admin', async (req, res) => {
+      try {
+        const { email } = req.body;
+        
+        if (!email) {
+          return res.status(400).send({ message: 'Email is required' });
+        }
+
+        // Check if any admin exists
+        const existingAdmin = await usersCollection.findOne({ role: 'admin' });
+        
+        if (existingAdmin) {
+          return res.status(403).send({ 
+            message: 'An admin already exists. Use the admin dashboard to add more admins.' 
+          });
+        }
+
+        // Find the user by email
+        const user = await usersCollection.findOne({ email: email });
+        
+        if (!user) {
+          return res.status(404).send({ 
+            message: 'User not found. Please login to the website first to create your account.' 
+          });
+        }
+
+        // Make this user an admin
+        const result = await usersCollection.updateOne(
+          { email: email },
+          { 
+            $set: { 
+              role: 'admin',
+              updatedAt: new Date()
+            } 
+          }
+        );
+
+        if (result.modifiedCount > 0) {
+          res.send({ 
+            success: true, 
+            message: `Successfully made ${email} the first admin!`,
+            user: { email, role: 'admin' }
+          });
+        } else {
+          res.status(500).send({ 
+            success: false, 
+            message: 'Failed to update user role' 
+          });
+        }
+      } catch (error) {
+        res.status(500).send({ 
+          message: 'Error creating first admin', 
+          error: error.message 
+        });
+      }
+    });
+
+    // Create new admin by email (admin only)
+    app.post('/users/create-admin', verifyAdmin, async (req, res) => {
+      try {
+        const { email } = req.body;
+        
+        if (!email) {
+          return res.status(400).send({ 
+            success: false,
+            message: 'Email is required' 
+          });
+        }
+
+        // Check if user already exists
+        const existingUser = await usersCollection.findOne({ email: email });
+        
+        if (existingUser) {
+          // User exists, just update to admin if not already
+          if (existingUser.role === 'admin') {
+            return res.status(400).send({ 
+              success: false,
+              message: 'This user is already an admin' 
+            });
+          }
+          
+          // Update existing user to admin
+          const result = await usersCollection.updateOne(
+            { email: email },
+            { 
+              $set: { 
+                role: 'admin',
+                updatedAt: new Date()
+              } 
+            }
+          );
+          
+          if (result.modifiedCount > 0) {
+            return res.send({ 
+              success: true, 
+              message: `${email} has been promoted to admin`,
+              user: existingUser
+            });
+          }
+        } else {
+          // Create new admin user with placeholder data
+          const newAdmin = {
+            name: email.split('@')[0], // Use email prefix as placeholder name
+            email: email,
+            photo: `https://ui-avatars.com/api/?name=${email.split('@')[0]}&background=dc2626&color=fff&size=200`, // Placeholder avatar
+            role: 'admin',
+            createdAt: new Date(),
+            updatedAt: new Date()
+          };
+          
+          const result = await usersCollection.insertOne(newAdmin);
+          
+          if (result.insertedId) {
+            return res.send({ 
+              success: true, 
+              message: `${email} has been added as admin. Name and photo will update when they login with Google.`,
+              insertedId: result.insertedId,
+              user: newAdmin
+            });
+          }
+        }
+        
+        res.status(500).send({ 
+          success: false,
+          message: 'Failed to create admin' 
+        });
+        
+      } catch (error) {
+        res.status(500).send({ 
+          success: false,
+          message: 'Error creating admin', 
+          error: error.message 
+        });
+      }
+    });
+
     // Update user role to admin (admin only)
     app.patch('/users/admin/:id', verifyAdmin, async (req, res) => {
       try {
@@ -211,6 +363,34 @@ async function run() {
         res.status(500).send({ 
           success: false, 
           message: 'Error removing admin role', 
+          error: error.message 
+        });
+      }
+    });
+
+    // Delete user (admin only)
+    app.delete('/users/:id', verifyAdmin, async (req, res) => {
+      try {
+        const id = req.params.id;
+        const filter = { _id: new ObjectId(id) };
+        
+        const result = await usersCollection.deleteOne(filter);
+        
+        if (result.deletedCount > 0) {
+          res.send({ 
+            success: true, 
+            message: 'User deleted successfully' 
+          });
+        } else {
+          res.status(404).send({ 
+            success: false, 
+            message: 'User not found' 
+          });
+        }
+      } catch (error) {
+        res.status(500).send({ 
+          success: false, 
+          message: 'Error deleting user', 
           error: error.message 
         });
       }

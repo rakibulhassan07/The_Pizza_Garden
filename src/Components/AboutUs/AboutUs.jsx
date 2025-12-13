@@ -1,7 +1,16 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useContext } from 'react'
+import { AuthContext } from '../../provider/AuthProvider'
+import { FaUser } from 'react-icons/fa'
 import './AboutUs.css'
 
 const AboutUs = () => {
+  const navigate = useNavigate()
+  const { user } = useContext(AuthContext)
+
+  const handleLoginClick = () => {
+    navigate('/login')
+  }
   const stats = [
     { number: '4+', label: 'Years Experience' },
     { number: '5000+', label: 'Happy Customers' },
@@ -107,6 +116,19 @@ const AboutUs = () => {
             <p>Fast delivery to your door</p>
             <Link to="/menu" className="contact-link">View Menu</Link>
           </div>
+          {/* Admin Login Icon - Only show if not logged in */}
+          {!user && (
+            <div className="contact-info-card admin-card-small">
+              <div 
+                className="contact-icon admin-icon-small" 
+                onClick={handleLoginClick} 
+                style={{ cursor: 'pointer' }}
+              >
+                🔐
+              </div>
+             
+            </div>
+          )}
         </div>
       </section>
 

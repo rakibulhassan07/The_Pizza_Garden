@@ -19,17 +19,23 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const axiosPublic = useAxiosPublic();
 
-  // Security check: Redirect if not admin
+  // Security check: Redirect if not admin (defense in depth)
   useEffect(() => {
     if (!isAdminLoading && !loading) {
+      // Not logged in - redirect immediately
       if (!user) {
         navigate('/', { replace: true });
-      } else if (!isAdmin) {
+        return;
+      }
+      
+      // Logged in but not admin - show error and redirect
+      if (!isAdmin) {
         Swal.fire({
           icon: 'error',
           title: 'Access Denied',
-          text: 'You do not have permission to access this page.',
-          confirmButtonColor: '#dc2626'
+          text: 'You do not have administrator privileges.',
+          confirmButtonColor: '#dc2626',
+          allowOutsideClick: false
         }).then(() => {
           navigate('/', { replace: true });
         });
@@ -85,43 +91,47 @@ const AdminDashboard = () => {
   };
 
   const handleRemoveAdmin = (userId, userName) => {
+    // Check if trying to remove self
+    const isRemovingSelf = users.find(u => u._id === userId && u.email === user?.email);
+    
     Swal.fire({
       title: 'Are you sure?',
-      text: `Remove admin privileges from ${userName}?`,
+      text: isRemovingSelf 
+        ? 'You are about to delete your own admin account. You will be logged out and your account will be permanently deleted.' 
+        : `Delete ${userName}'s admin account? This action cannot be undone.`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#dc2626',
       cancelButtonColor: '#6b7280',
-      confirmButtonText: 'Yes, remove admin!',
+      confirmButtonText: isRemovingSelf ? 'Yes, delete my account' : 'Yes, delete admin!',
       cancelButtonText: 'Cancel'
     }).then((result) => {
       if (result.isConfirmed) {
-        axiosPublic.patch(`/users/remove-admin/${userId}`, {}, {
+        axiosPublic.delete(`/users/${userId}`, {
           params: { email: user?.email }
         })
           .then(res => {
             if (res.data.success) {
-              refetch();
-              
-              // Check if the current user removed their own admin role
-              const currentUserItem = users.find(u => u.email === user?.email);
-              if (currentUserItem && currentUserItem._id === userId) {
-                // Current user removed their own admin role
+              // If removing own admin access, logout and redirect
+              if (isRemovingSelf) {
                 Swal.fire({
                   title: 'Success!',
-                  text: 'Your admin privileges have been removed. Redirecting to home...',
+                  text: 'Your account has been deleted. Logging out...',
                   icon: 'success',
                   confirmButtonColor: '#dc2626',
                   timer: 2000,
                   showConfirmButton: false
                 }).then(() => {
-                  navigate('/');
+                  logOut().then(() => {
+                    navigate('/', { replace: true });
+                  });
                 });
               } else {
-                // Another admin was demoted
+                // Removing someone else's admin - just refetch and show success
+                refetch();
                 Swal.fire({
-                  title: 'Success!',
-                  text: `${userName} is now a regular user.`,
+                  title: 'Deleted!',
+                  text: `${userName}'s account has been permanently deleted.`,
                   icon: 'success',
                   confirmButtonColor: '#dc2626'
                 });
@@ -131,11 +141,92 @@ const AdminDashboard = () => {
           .catch(error => {
             Swal.fire({
               title: 'Error!',
-              text: 'Failed to remove admin role.',
+              text: 'Failed to delete admin account.',
               icon: 'error',
               confirmButtonColor: '#dc2626'
             });
-            console.error('Error removing admin:', error);
+            console.error('Error deleting admin:', error);
+          });
+      }
+    });
+  };
+
+  const handleAddAdminByEmail = () => {
+    Swal.fire({
+      title: 'Add New Admin',
+      html: `
+        <div style="text-align: left;">
+          <label style="display: block; margin-bottom: 8px; font-weight: 600;">Enter Email Address:</label>
+          <input 
+            id="admin-email" 
+            type="email" 
+            class="swal2-input" 
+            placeholder="admin@example.com"
+            style="width: 100%; margin: 0;"
+          />
+          <p style="margin-top: 12px; font-size: 14px; color: #6b7280;">
+            The person will be created as admin immediately. Their name and photo will be updated when they login with Google.
+          </p>
+        </div>
+      `,
+      showCancelButton: true,
+      confirmButtonColor: '#dc2626',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'Add Admin',
+      cancelButtonText: 'Cancel',
+      preConfirm: () => {
+        const email = document.getElementById('admin-email').value;
+        if (!email) {
+          Swal.showValidationMessage('Please enter an email address');
+          return false;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          Swal.showValidationMessage('Please enter a valid email address');
+          return false;
+        }
+        return email;
+      }
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const email = result.value;
+        
+        // Show loading
+        Swal.fire({
+          title: 'Adding Admin...',
+          text: 'Please wait',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          }
+        });
+        
+        // Create admin user
+        axiosPublic.post('/users/create-admin', 
+          { email: email },
+          { 
+            params: { email: user?.email }
+          }
+        )
+          .then(res => {
+            if (res.data.success) {
+              refetch();
+              Swal.fire({
+                title: 'Success!',
+                text: `${email} has been added as admin. They can login now.`,
+                icon: 'success',
+                confirmButtonColor: '#dc2626'
+              });
+            }
+          })
+          .catch(error => {
+            const errorMsg = error.response?.data?.message || 'Failed to add admin.';
+            Swal.fire({
+              title: 'Error!',
+              text: errorMsg,
+              icon: 'error',
+              confirmButtonColor: '#dc2626'
+            });
+            console.error('Error adding admin:', error);
           });
       }
     });
@@ -265,8 +356,16 @@ const AdminDashboard = () => {
         {activeTab === 'users' && (
           <div className="users-section">
             <div className="section-header">
-              <h2>All Users</h2>
-              <span className="user-count">{totalUsers} users</span>
+              <div>
+                <h2>All Users</h2>
+                <span className="user-count">{totalUsers} users</span>
+              </div>
+              <button 
+                className="add-admin-btn"
+                onClick={handleAddAdminByEmail}
+              >
+                <FaUserShield /> Add New Admin
+              </button>
             </div>
 
             <div className="users-table-container">
