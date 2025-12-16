@@ -15,6 +15,7 @@ import HotDeals from './Components/HotDeals/HotDeals.jsx'
 import AboutUs from './Components/AboutUs/AboutUs.jsx'
 import Login from './Components/Login/Login.jsx'
 import AdminDashboard from './Components/AdminDashboard/AdminDashboard.jsx'
+import Reviews from './Components/Reviews/Reviews.jsx'
 
 // Create a client
 const queryClient = new QueryClient()
@@ -35,6 +36,10 @@ const router = createBrowserRouter([
       {
         path: '/hot-deals',
         element: <HotDeals />
+      },
+      {
+        path: '/reviews',
+        element: <Reviews />
       },
       {
         path: '/about',

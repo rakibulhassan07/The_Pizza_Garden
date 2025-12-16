@@ -5,6 +5,45 @@
   --dark-text: #1F2937;
 }
 
+/* Keyframe Animations */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.9;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
 .home-page {
   background-color: var(--cream-bg);
   min-height: 100vh;
@@ -577,6 +616,15 @@
 }
 
 @media (max-width: 768px) {
+  .hero-content {
+    grid-template-columns: 1fr !important;
+    gap: clamp(1.5rem, 4vw, 2rem) !important;
+  }
+  
+  .hero-image {
+    order: -1;
+  }
+  
   .combo-offers-grid {
     grid-template-columns: 1fr;
   }
@@ -590,5 +638,38 @@
   .combo-badge-home {
     font-size: 0.65rem;
     padding: 4px 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-content > div:first-child {
+    text-align: center;
+  }
+  
+  .hero-text .badge {
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  
+  .hero-text > div:last-child {
+    flex-direction: column !important;
+  }
+}
+/* Combo Offers Grid Responsive */
+@media (max-width: 1200px) {
+  .combo-offers-grid-responsive {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .combo-offers-grid-responsive {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .combo-offers-grid-responsive {
+    grid-template-columns: 1fr !important;
   }
 }

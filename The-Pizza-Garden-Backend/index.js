@@ -31,6 +31,7 @@ async function run() {
     const ordersCollection = database.collection("orders");
     const hotDealsCollection = database.collection("HotDeals");
     const usersCollection = database.collection("Users");
+    const reviewsCollection = database.collection("reviews");
 
     // Menu API endpoint
     app.get('/menu', async (req, res) => {
@@ -432,6 +433,41 @@ async function run() {
         res.send(result);
       } catch (error) {
         res.status(500).send({ message: 'Error fetching orders', error });
+      }
+    });
+
+    // Reviews API endpoints
+    // Get all reviews
+    app.get('/reviews', async (req, res) => {
+      try {
+        const result = await reviewsCollection.find().sort({ date: -1 }).toArray();
+        res.send(result);
+      } catch (error) {
+        res.status(500).send({ message: 'Error fetching reviews', error });
+      }
+    });
+
+    // Post a new review
+    app.post('/reviews', async (req, res) => {
+      try {
+        const reviewData = req.body;
+        const review = {
+          ...reviewData,
+          createdAt: new Date()
+        };
+        
+        const result = await reviewsCollection.insertOne(review);
+        res.status(201).send({ 
+          success: true, 
+          message: 'Review submitted successfully!',
+          reviewId: result.insertedId
+        });
+      } catch (error) {
+        res.status(500).send({ 
+          success: false, 
+          message: 'Error submitting review', 
+          error: error.message 
+        });
       }
     });
     

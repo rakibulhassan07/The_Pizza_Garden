@@ -1,6 +1,6 @@
 .cart-page {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background: linear-gradient(to bottom, #fef2f2 0%, #f5f5f5 100%);
   padding: clamp(1rem, 3vw, 2rem) clamp(0.75rem, 2vw, 1rem);
 }
 

@@ -458,7 +458,6 @@ const AdminDashboard = () => {
                       <th>Order Number</th>
                       <th>Customer</th>
                       <th>Phone</th>
-                      <th>Area</th>
                       <th>Items</th>
                       <th>Total</th>
                       <th>Status</th>
@@ -475,7 +474,6 @@ const AdminDashboard = () => {
                         </td>
                         <td>{order.customerInfo?.fullName || order.fullName || 'N/A'}</td>
                         <td>{order.customerInfo?.phoneNumber || order.phoneNumber || 'N/A'}</td>
-                        <td>{order.customerInfo?.deliveryArea || order.deliveryArea || 'N/A'}</td>
                         <td>{order.items?.length || 0} items</td>
                         <td>৳{order.total}</td>
                         <td>
@@ -497,7 +495,6 @@ const AdminDashboard = () => {
                                   <div style="text-align: left;">
                                     <p><strong>Customer:</strong> ${customerInfo.fullName || 'N/A'}</p>
                                     <p><strong>Phone:</strong> ${customerInfo.phoneNumber || 'N/A'}</p>
-                                    <p><strong>Area:</strong> ${customerInfo.deliveryArea || 'N/A'}</p>
                                     <p><strong>Address:</strong> ${customerInfo.fullAddress || 'N/A'}</p>
                                     <p><strong>Payment:</strong> ${order.paymentMethod || customerInfo.paymentMethod || 'N/A'}</p>
                                     ${customerInfo.specialInstructions ? `<p><strong>Instructions:</strong> ${customerInfo.specialInstructions}</p>` : ''}
@@ -512,7 +509,6 @@ const AdminDashboard = () => {
                                     </ul>
                                     <hr style="margin: 15px 0;">
                                     <p><strong>Subtotal:</strong> ৳${order.subtotal || 0}</p>
-                                    <p><strong>Delivery Fee:</strong> ৳${order.deliveryFee || 0}</p>
                                     <p style="font-size: 18px;"><strong>Total:</strong> ৳${order.total || 0}</p>
                                   </div>
                                 `,

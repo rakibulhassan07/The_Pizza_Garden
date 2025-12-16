@@ -12,7 +12,6 @@ const Checkout = () => {
   const [formData, setFormData] = useState({
     fullName: '',
     phoneNumber: '',
-    deliveryArea: '',
     fullAddress: '',
     specialInstructions: '',
     paymentMethod: 'Cash on Delivery'
@@ -20,30 +19,8 @@ const Checkout = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  // Delivery areas with fees
-  const deliveryAreas = [
-    { name: 'মোমেন বাজার', fee: 160, nameEn: 'Momen Bazar' },
-    { name: 'ফেরী ঘাট', fee: 150, nameEn: 'Ferry Ghat' },
-    { name: 'চানডুমামায়', fee: 120, nameEn: 'Chandumama' },
-    { name: 'কদমতলী', fee: 50, nameEn: 'Kadamtoli' },
-    { name: 'রায়েরবাজার', fee: 60, nameEn: 'Rayerbazar' },
-    { name: 'শ্যামলী', fee: 70, nameEn: 'Shyamoli' },
-    { name: 'কল্যাণপুর', fee: 80, nameEn: 'Kalyanpur' },
-    { name: 'ধানমন্ডি', fee: 100, nameEn: 'Dhanmondi' }
-  ]
-
   const subtotal = getCartTotal()
-  
-  // Calculate delivery fee based on selected area
-  const getDeliveryFee = () => {
-    const selectedArea = deliveryAreas.find(area => area.name === formData.deliveryArea)
-    if (!selectedArea) return 0
-    
-    return selectedArea.fee
-  }
-  
-  const deliveryFee = getDeliveryFee()
-  const total = subtotal + deliveryFee
+  const total = subtotal
 
   const handleInputChange = (e) => {
     const { name, value } = e.target
@@ -56,7 +33,7 @@ const Checkout = () => {
   const handleSubmit = async (e) => {
     e.preventDefault()
     
-    if (!formData.fullName || !formData.phoneNumber || !formData.deliveryArea || !formData.fullAddress) {
+    if (!formData.fullName || !formData.phoneNumber || !formData.fullAddress) {
       alert('Please fill in all required fields.')
       return
     }
@@ -74,7 +51,6 @@ const Checkout = () => {
         customerInfo: {
           fullName: formData.fullName,
           phoneNumber: formData.phoneNumber,
-          deliveryArea: formData.deliveryArea,
           fullAddress: formData.fullAddress,
           specialInstructions: formData.specialInstructions
         },
@@ -89,7 +65,6 @@ const Checkout = () => {
         })),
         paymentMethod: formData.paymentMethod,
         subtotal: subtotal,
-        deliveryFee: deliveryFee,
         total: total
       }
 
@@ -128,12 +103,18 @@ const Checkout = () => {
   return (
     <div className="checkout-page">
       <div className="checkout-container">
-        <h1 className="checkout-title">Complete Your Order</h1>
+        <div style={{textAlign: 'center', marginBottom: 'clamp(20px, 4vw, 30px)'}}>
+          <div style={{display: 'inline-block', padding: 'clamp(8px, 2vw, 12px) clamp(16px, 3vw, 24px)', background: 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)', borderRadius: '50px', marginBottom: 'clamp(10px, 2vw, 15px)', boxShadow: '0 4px 15px rgba(220, 38, 38, 0.3)'}}>
+            <span style={{fontSize: 'clamp(1.5rem, 4vw, 2rem)'}}>🛒</span>
+          </div>
+          <h1 className="checkout-title" style={{fontSize: 'clamp(1.5rem, 5vw, 2.2rem)', fontWeight: '700', background: 'linear-gradient(135deg, #dc2626, #991b1b)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', marginBottom: 'clamp(6px, 1.5vw, 8px)'}}>Complete Your Order</h1>
+          <p style={{color: '#6b7280', fontSize: 'clamp(0.875rem, 2vw, 1rem)', fontWeight: '500'}}>Just a few steps away from your delicious meal! 🍕</p>
+        </div>
         
-        <div className="info-banner">
-          <span className="info-icon">ⓘ</span>
-          <span className="info-text">
-            অনলাইনে অর্ডার করতে সমস্যা হলে কল করুন <strong>01874327077</strong>
+        <div className="info-banner" style={{background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)', border: 'clamp(1px, 0.3vw, 2px) solid #fbbf24', boxShadow: '0 4px 12px rgba(251, 191, 36, 0.2)', borderRadius: 'clamp(8px, 2vw, 12px)'}}>
+          <span className="info-icon" style={{fontSize: 'clamp(1.2rem, 3vw, 1.5rem)'}}>📞</span>
+          <span className="info-text" style={{fontWeight: '500', fontSize: 'clamp(0.8rem, 2vw, 1rem)'}}>
+            Having trouble placing your order online? Call us directly at <strong style={{color: '#dc2626'}}>01623-197954</strong>
           </span>
         </div>
 
@@ -142,13 +123,15 @@ const Checkout = () => {
           <div className="checkout-form-section">
             <form onSubmit={handleSubmit}>
               {/* 1. Delivery Details */}
-              <div className="form-section">
-                <h2 className="section-heading">1. Delivery Details</h2>
+              <div className="form-section" style={{border: 'clamp(1px, 0.3vw, 2px) solid #fee2e2', borderRadius: 'clamp(8px, 2vw, 12px)', boxShadow: '0 4px 12px rgba(220, 38, 38, 0.08)'}}>
+                <h2 className="section-heading" style={{display: 'flex', alignItems: 'center', gap: 'clamp(6px, 1.5vw, 10px)', color: '#dc2626'}}>
+                  <span style={{fontSize: 'clamp(1.2rem, 3vw, 1.5rem)'}}>📍</span> 1. Delivery Details
+                </h2>
                 
                 <div className="form-row">
                   <div className="form-group">
-                    <label className="form-label">
-                      Full Name <span className="required">*</span>
+                    <label className="form-label" style={{display: 'flex', alignItems: 'center', gap: 'clamp(4px, 1vw, 6px)', fontSize: 'clamp(0.875rem, 2vw, 0.9375rem)'}}>
+                      <span style={{fontSize: 'clamp(1rem, 2.5vw, 1.2rem)'}}>👤</span> Full Name <span className="required">*</span>
                     </label>
                     <input
                       type="text"
@@ -161,8 +144,8 @@ const Checkout = () => {
                   </div>
 
                   <div className="form-group">
-                    <label className="form-label">
-                      Phone Number <span className="required">*</span>
+                    <label className="form-label" style={{display: 'flex', alignItems: 'center', gap: 'clamp(4px, 1vw, 6px)', fontSize: 'clamp(0.875rem, 2vw, 0.9375rem)'}}>
+                      <span style={{fontSize: 'clamp(1rem, 2.5vw, 1.2rem)'}}>📱</span> Phone Number <span className="required">*</span>
                     </label>
                     <input
                       type="tel"
@@ -177,40 +160,8 @@ const Checkout = () => {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">
-                    Select or Search Delivery Area <span className="required">*</span>
-                  </label>
-                  <div className="area-info-text">
-                    দয়া করে ডেলিভারি এরিয়া সিলেক্ট করুন। মোমেন বাজার, ফেরী ঘাট, চানডুমামায় ডেলিভারি চার্জ ফ্রি ১০০ টাকার বেশী অর্ডারের ক্ষেত্রে।
-                  </div>
-                  <select
-                    name="deliveryArea"
-                    value={formData.deliveryArea}
-                    onChange={handleInputChange}
-                    className="form-select"
-                    required
-                  >
-                    <option value="">Select your area...</option>
-                    {deliveryAreas.map((area, index) => (
-                      <option key={index} value={area.name}>
-                        {area.name} ({area.nameEn}) - {area.fee} BDT
-                      </option>
-                    ))}
-                  </select>
-                  
-                  {formData.deliveryArea && (
-                    <div className="delivery-fee-info">
-                      <span className="fee-icon">🚚</span>
-                      <span className="fee-text">
-                        Delivery Fee: <strong>{deliveryFee} BDT</strong>
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">
-                    Full Address (House, Road, Block) <span className="required">*</span>
+                  <label className="form-label" style={{display: 'flex', alignItems: 'center', gap: 'clamp(4px, 1vw, 6px)', fontSize: 'clamp(0.875rem, 2vw, 0.9375rem)'}}>
+                    <span style={{fontSize: 'clamp(1rem, 2.5vw, 1.2rem)'}}>🏠</span> Full Address (House, Road, Block) <span className="required">*</span>
                   </label>
                   <textarea
                     name="fullAddress"
@@ -223,8 +174,8 @@ const Checkout = () => {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">
-                    Note / Special Instructions (Optional)
+                  <label className="form-label" style={{display: 'flex', alignItems: 'center', gap: 'clamp(4px, 1vw, 6px)', fontSize: 'clamp(0.875rem, 2vw, 0.9375rem)'}}>
+                    <span style={{fontSize: 'clamp(1rem, 2.5vw, 1.2rem)'}}>📝</span> Note / Special Instructions (Optional)
                   </label>
                   <textarea
                     name="specialInstructions"
@@ -238,10 +189,12 @@ const Checkout = () => {
               </div>
 
               {/* 2. Payment Method */}
-              <div className="form-section">
-                <h2 className="section-heading">2. Payment Method</h2>
+              <div className="form-section" style={{border: 'clamp(1px, 0.3vw, 2px) solid #fee2e2', borderRadius: 'clamp(8px, 2vw, 12px)', boxShadow: '0 4px 12px rgba(220, 38, 38, 0.08)'}}>
+                <h2 className="section-heading" style={{display: 'flex', alignItems: 'center', gap: 'clamp(6px, 1.5vw, 10px)', color: '#dc2626'}}>
+                  <span style={{fontSize: 'clamp(1.2rem, 3vw, 1.5rem)'}}>💳</span> 2. Payment Method
+                </h2>
                 
-                <div className="payment-option">
+                <div className="payment-option" style={{border: 'clamp(1px, 0.3vw, 2px) solid #dc2626', borderRadius: 'clamp(8px, 2vw, 10px)', background: '#fef2f2', padding: 'clamp(12px, 3vw, 16px)'}}>
                   <label className="radio-label">
                     <input
                       type="radio"
@@ -251,8 +204,10 @@ const Checkout = () => {
                       onChange={handleInputChange}
                     />
                     <div className="radio-content">
-                      <strong>Cash on Delivery</strong>
-                      <p>Please pay the rider when you receive your order.</p>
+                      <strong style={{display: 'flex', alignItems: 'center', gap: 'clamp(6px, 1.5vw, 8px)', fontSize: 'clamp(1rem, 2.5vw, 1.1rem)'}}>
+                        <span style={{fontSize: 'clamp(1.2rem, 3vw, 1.4rem)'}}>💵</span> Cash on Delivery
+                      </strong>
+                      <p style={{marginTop: 'clamp(4px, 1vw, 6px)', color: '#6b7280', fontSize: 'clamp(0.875rem, 2vw, 1rem)'}}>Please pay the rider when you receive your order.</p>
                       
                     </div>
                   </label>
@@ -264,17 +219,19 @@ const Checkout = () => {
           </div>
 
           {/* Right Side - Order Summary */}
-          <div className="checkout-summary-box">
-            <h3 className="summary-title">Order Summary</h3>
+          <div className="checkout-summary-box" style={{border: 'clamp(1px, 0.3vw, 2px) solid #fee2e2', borderRadius: 'clamp(12px, 3vw, 16px)', boxShadow: '0 8px 24px rgba(220, 38, 38, 0.15)'}}>
+            <h3 className="summary-title" style={{background: 'linear-gradient(135deg, #dc2626, #991b1b)', color: 'white', margin: '-1px -1px clamp(15px, 3vw, 20px) -1px', padding: 'clamp(15px, 3vw, 20px)', borderRadius: 'clamp(11px, 2.5vw, 14px) clamp(11px, 2.5vw, 14px) 0 0', display: 'flex', alignItems: 'center', gap: 'clamp(8px, 2vw, 10px)', fontSize: 'clamp(1.1rem, 3vw, 1.3rem)'}}>
+              <span style={{fontSize: 'clamp(1.3rem, 3.5vw, 1.5rem)'}}>🧾</span> Order Summary
+            </h3>
             
-            <div className="summary-items">
+            <div className="summary-items" style={{maxHeight: 'clamp(200px, 40vw, 300px)', overflowY: 'auto', paddingRight: 'clamp(5px, 1.5vw, 10px)'}}>
               {cartItems.map((item, index) => (
-                <div key={index} className="summary-item">
-                  <span className="item-quantity">{item.quantity}x</span>
-                  <span className="item-name">
+                <div key={index} className="summary-item" style={{padding: 'clamp(10px, 2vw, 12px)', background: index % 2 === 0 ? '#fef2f2' : 'white', borderRadius: 'clamp(6px, 1.5vw, 8px)', marginBottom: 'clamp(6px, 1.5vw, 8px)', border: '1px solid #fee2e2'}}>
+                  <span className="item-quantity" style={{background: '#dc2626', color: 'white', padding: 'clamp(3px, 1vw, 4px) clamp(8px, 2vw, 10px)', borderRadius: 'clamp(4px, 1vw, 6px)', fontWeight: '600', fontSize: 'clamp(0.875rem, 2vw, 1rem)'}}>{item.quantity}x</span>
+                  <span className="item-name" style={{fontWeight: '500', color: '#374151', fontSize: 'clamp(0.875rem, 2vw, 1rem)'}}>
                     {item.name}{item.size && ` (${item.size})`}
                   </span>
-                  <span className="item-total">{item.price * item.quantity}</span>
+                  <span className="item-total" style={{fontWeight: '700', color: '#dc2626', fontSize: 'clamp(0.875rem, 2vw, 1rem)'}}>{item.price * item.quantity} ৳</span>
                 </div>
               ))}
             </div>
@@ -284,18 +241,15 @@ const Checkout = () => {
                 <span className="summary-label">Subtotal</span>
                 <span className="summary-value">{subtotal} BDT</span>
               </div>
-              <div className="summary-line">
-                <span className="summary-label">Delivery Fee</span>
-                <span className="summary-value">
-                  {formData.deliveryArea ? `${deliveryFee} BDT` : '...'}
-                </span>
+              
+              <div className="summary-line" style={{borderTop: '1px dashed #e5e7eb', paddingTop: '10px', marginTop: '10px'}}>
+                <span className="summary-label" style={{fontSize: '0.9rem', color: '#6b7280'}}>Delivery Fee</span>
+                <span className="summary-note" style={{fontSize: '0.85rem', color: '#9ca3af', fontStyle: 'italic'}}>Will be confirmed by call</span>
               </div>
               
               <div className="summary-line total-line">
                 <span className="summary-label">Total</span>
-                <span className="summary-value">
-                  {formData.deliveryArea ? `${total} BDT` : '...'}
-                </span>
+                <span className="summary-value">{total} BDT</span>
               </div>
 
               <div className="coupon-section">
@@ -317,18 +271,52 @@ const Checkout = () => {
                 <div className="info-item">
                   🚚 <strong>Delivery Time:</strong> 15-20 minutes
                 </div>
+                <div className="info-item" style={{marginTop: '12px', padding: '10px', backgroundColor: '#fef3c7', borderRadius: '6px', fontSize: '0.85rem'}}>
+                  ℹ️ <strong>Note:</strong> Delivery charges will be calculated based on your location and confirmed when we call to verify your order.
+                </div>
               </div>
 
               <button 
                 type="submit" 
                 onClick={handleSubmit}
                 className="place-order-btn-mobile"
-                disabled={!formData.fullName || !formData.phoneNumber || !formData.deliveryArea || !formData.fullAddress || isSubmitting}
+                disabled={!formData.fullName || !formData.phoneNumber || !formData.fullAddress || isSubmitting}
+                style={{
+                  background: isSubmitting ? '#9ca3af' : 'linear-gradient(135deg, #dc2626, #991b1b)', 
+                  fontWeight: '700', 
+                  fontSize: 'clamp(0.95rem, 2.5vw, 1.1rem)', 
+                  padding: 'clamp(12px, 3vw, 16px)', 
+                  borderRadius: 'clamp(8px, 2vw, 12px)', 
+                  boxShadow: '0 6px 20px rgba(220, 38, 38, 0.4)', 
+                  transition: 'all 0.3s ease',
+                  cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 'clamp(6px, 2vw, 10px)',
+                  width: '100%',
+                  border: 'none'
+                }}
               >
-                {isSubmitting ? 'Placing Order...' : 'Place Order'}
+                {isSubmitting ? (
+                  <>
+                    <div style={{
+                      border: '3px solid rgba(255,255,255,0.3)', 
+                      borderTop: '3px solid white', 
+                      borderRadius: '50%', 
+                      width: 'clamp(18px, 4vw, 20px)', 
+                      height: 'clamp(18px, 4vw, 20px)', 
+                      animation: 'spin 1s linear infinite'
+                    }}></div> 
+                    Placing Order...
+                  </>
+                ) : (
+                  <>
+                    <span style={{fontSize: 'clamp(1.2rem, 3vw, 1.3rem)'}}>🚀</span> Place Order
+                  </>
+                )}
               </button>
 
-              {(!formData.fullName || !formData.phoneNumber || !formData.deliveryArea || !formData.fullAddress) && (
+              {(!formData.fullName || !formData.phoneNumber || !formData.fullAddress) && (
                 <p className="error-text">Please fill in all required fields to place your order.</p>
               )}
             </div>
@@ -336,9 +324,43 @@ const Checkout = () => {
               type="submit" 
               className="place-order-btn"
               onClick={handleSubmit}
-              disabled={!formData.fullName || !formData.phoneNumber || !formData.deliveryArea || !formData.fullAddress || isSubmitting}
+              disabled={!formData.fullName || !formData.phoneNumber || !formData.fullAddress || isSubmitting}
+              style={{
+                background: isSubmitting ? '#9ca3af' : 'linear-gradient(135deg, #dc2626, #991b1b)', 
+                fontWeight: '700', 
+                fontSize: 'clamp(1rem, 2.5vw, 1.1rem)', 
+                padding: 'clamp(14px, 3vw, 16px)', 
+                borderRadius: 'clamp(8px, 2vw, 12px)', 
+                boxShadow: '0 6px 20px rgba(220, 38, 38, 0.4)', 
+                transition: 'all 0.3s ease',
+                cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                transform: 'scale(1)',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 'clamp(6px, 2vw, 10px)',
+                width: '100%',
+                border: 'none'
+              }}
+              onMouseOver={(e) => !isSubmitting && (e.currentTarget.style.transform = 'scale(1.02)')}
+              onMouseOut={(e) => (e.currentTarget.style.transform = 'scale(1)')}
             >
-              {isSubmitting ? 'Placing Order...' : 'Place Order'}
+              {isSubmitting ? (
+                <>
+                  <div style={{
+                    border: '3px solid rgba(255,255,255,0.3)', 
+                    borderTop: '3px solid white', 
+                    borderRadius: '50%', 
+                    width: 'clamp(18px, 4vw, 20px)', 
+                    height: 'clamp(18px, 4vw, 20px)', 
+                    animation: 'spin 1s linear infinite'
+                  }}></div> 
+                  Placing Order...
+                </>
+              ) : (
+                <>
+                  <span style={{fontSize: 'clamp(1.2rem, 3vw, 1.3rem)'}}>🚀</span> Place Order
+                </>
+              )}
             </button>
           </div>
         </div>

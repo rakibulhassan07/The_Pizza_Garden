@@ -55,6 +55,9 @@ const Navbar = () => {
           <Link to="/hot-deals" className="nav-link">Hot Deals</Link>
         </li>
         <li>
+          <Link to="/reviews" className="nav-link">Reviews</Link>
+        </li>
+        <li>
           <Link to="/about" className="nav-link">About Us</Link>
         </li>
       </ul>
