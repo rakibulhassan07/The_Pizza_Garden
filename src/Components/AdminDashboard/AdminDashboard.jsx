@@ -232,10 +232,227 @@ const AdminDashboard = () => {
     });
   };
 
+  const handleUpdateOrderStatus = (orderId, currentStatus, orderNumber) => {
+    // Prevent updating completed orders
+    if (currentStatus === 'completed') {
+      Swal.fire({
+        icon: 'info',
+        title: 'Order Already Completed',
+        html: `
+          <div style="text-align: center; padding: 20px 0;">
+            <div style="font-size: 4rem; margin-bottom: 15px;">✔️</div>
+            <p style="font-size: 1rem; color: #6b7280;">This order is already marked as completed and cannot be updated.</p>
+          </div>
+        `,
+        confirmButtonColor: '#dc2626'
+      });
+      return;
+    }
+
+    const statusOptions = [
+      { value: 'pending', label: 'Pending', icon: '⏳', color: '#fef3c7', textColor: '#92400e', desc: 'Order received, awaiting completion' },
+      { value: 'completed', label: 'Completed', icon: '✔️', color: '#d1fae5', textColor: '#065f46', desc: 'Order successfully completed' }
+    ];
+
+    let selectedStatus = currentStatus;
+
+    Swal.fire({
+      title: `<div style="display: flex; align-items: center; gap: 10px; justify-content: center;">
+                <span style="font-size: 2rem;">📋</span>
+                <span>Update Order Status</span>
+              </div>`,
+      html: `
+        <div style="text-align: center; margin-bottom: 15px;">
+          <div style="display: inline-block; padding: 10px 20px; background: linear-gradient(135deg, #dc2626, #991b1b); color: white; border-radius: 50px; font-weight: 600; font-size: 1.1rem;">
+            Order #${orderNumber}
+          </div>
+        </div>
+        <div style="text-align: left; margin-top: 20px;">
+          <p style="font-weight: 600; margin-bottom: 15px; color: #374151; font-size: 1rem;">Select New Status:</p>
+          <div id="status-options" style="display: grid; gap: 12px; max-height: 400px; overflow-y: auto; padding-right: 5px;">
+            ${statusOptions.map(option => `
+              <div class="status-option" data-value="${option.value}" style="
+                padding: 15px;
+                border: 3px solid ${option.value === currentStatus ? '#dc2626' : '#e5e7eb'};
+                border-radius: 12px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                background: ${option.value === currentStatus ? option.color : 'white'};
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                position: relative;
+              " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 16px rgba(0,0,0,0.1)';" 
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                <div style="
+                  width: 50px;
+                  height: 50px;
+                  background: ${option.color};
+                  border-radius: 10px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-size: 1.5rem;
+                  flex-shrink: 0;
+                ">${option.icon}</div>
+                <div style="flex: 1; text-align: left;">
+                  <div style="font-weight: 700; color: ${option.textColor}; font-size: 1rem; margin-bottom: 3px;">
+                    ${option.label}
+                  </div>
+                  <div style="font-size: 0.85rem; color: #6b7280;">
+                    ${option.desc}
+                  </div>
+                </div>
+                ${option.value === currentStatus ? `
+                  <div style="
+                    position: absolute;
+                    top: 10px;
+                    right: 10px;
+                    background: #dc2626;
+                    color: white;
+                    padding: 4px 10px;
+                    border-radius: 20px;
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                  ">Current</div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <style>
+          .status-option:hover {
+            border-color: #dc2626 !important;
+          }
+          #status-options::-webkit-scrollbar {
+            width: 8px;
+          }
+          #status-options::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+          }
+          #status-options::-webkit-scrollbar-thumb {
+            background: #dc2626;
+            border-radius: 10px;
+          }
+          #status-options::-webkit-scrollbar-thumb:hover {
+            background: #991b1b;
+          }
+        </style>
+      `,
+      width: 600,
+      showCancelButton: true,
+      confirmButtonColor: '#dc2626',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: '<span style="display: flex; align-items: center; gap: 8px;"><span>🔄</span> Update Status</span>',
+      cancelButtonText: 'Cancel',
+      customClass: {
+        popup: 'status-update-popup',
+        title: 'status-update-title'
+      },
+      didOpen: () => {
+        const options = document.querySelectorAll('.status-option');
+        options.forEach(option => {
+          option.addEventListener('click', function() {
+            selectedStatus = this.getAttribute('data-value');
+            options.forEach(opt => {
+              opt.style.border = '3px solid #e5e7eb';
+              opt.style.background = 'white';
+            });
+            this.style.border = '3px solid #dc2626';
+            const optionData = statusOptions.find(o => o.value === selectedStatus);
+            this.style.background = optionData.color;
+          });
+        });
+      },
+      preConfirm: () => {
+        return selectedStatus;
+      }
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const newStatus = result.value;
+        
+        // Don't update if status hasn't changed
+        if (newStatus === currentStatus) {
+          Swal.fire({
+            icon: 'info',
+            title: 'No Changes',
+            text: 'The status is already set to this value.',
+            confirmButtonColor: '#dc2626'
+          });
+          return;
+        }
+        
+        // Show loading
+        Swal.fire({
+          title: '<div style="display: flex; align-items: center; gap: 10px; justify-content: center;"><div style="width: 40px; height: 40px; border: 4px solid #fee2e2; border-top: 4px solid #dc2626; border-radius: 50%; animation: spin 1s linear infinite;"></div><span>Updating Status...</span></div>',
+          html: '<p style="color: #6b7280; margin-top: 10px;">Please wait while we update the order status</p>',
+          allowOutsideClick: false,
+          showConfirmButton: false,
+          didOpen: () => {
+            const style = document.createElement('style');
+            style.innerHTML = '@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }';
+            document.head.appendChild(style);
+          }
+        });
+        
+        const selectedOption = statusOptions.find(opt => opt.value === newStatus);
+        
+        // Update order status
+        axiosPublic.patch(`/orders/${orderId}`, 
+          { status: newStatus },
+          { 
+            params: { email: user?.email }
+          }
+        )
+          .then(res => {
+            if (res.data.success) {
+              refetchOrders();
+              Swal.fire({
+                icon: 'success',
+                title: '<span style="color: #065f46;">Status Updated Successfully!</span>',
+                html: `
+                  <div style="text-align: center; padding: 20px 0;">
+                    <div style="font-size: 4rem; margin-bottom: 15px;">${selectedOption.icon}</div>
+                    <p style="font-size: 1.1rem; color: #374151; margin-bottom: 10px;">
+                      Order #${orderNumber} is now marked as
+                    </p>
+                    <div style="display: inline-block; padding: 12px 24px; background: ${selectedOption.color}; color: ${selectedOption.textColor}; border-radius: 50px; font-weight: 700; font-size: 1.2rem;">
+                      ${selectedOption.label}
+                    </div>
+                  </div>
+                `,
+                confirmButtonColor: '#dc2626',
+                confirmButtonText: 'Great!'
+              });
+            }
+          })
+          .catch(error => {
+            const errorMsg = error.response?.data?.message || 'Failed to update order status.';
+            Swal.fire({
+              icon: 'error',
+              title: 'Update Failed',
+              text: errorMsg,
+              confirmButtonColor: '#dc2626'
+            });
+            console.error('Error updating order status:', error);
+          });
+      }
+    });
+  };
+
   // Calculate statistics
   const totalUsers = users.length;
   const adminUsers = users.filter(u => u.role === 'admin').length;
   const regularUsers = users.filter(u => u.role !== 'admin').length;
+  
+  // Order statistics
+  const totalOrders = orders.length;
+  const pendingOrders = orders.filter(o => o.status === 'pending').length;
+  const completedOrders = orders.filter(o => o.status === 'completed' || o.status === 'delivered').length;
+  const totalRevenue = orders
+    .filter(o => o.status === 'completed' || o.status === 'delivered')
+    .reduce((sum, order) => sum + (order.total || 0), 0);
 
   if (loading) {
     return (
@@ -316,21 +533,21 @@ const AdminDashboard = () => {
 
               <div className="stat-card">
                 <div className="stat-icon admins">
-                  <FaUserShield />
+                  <FaShoppingBag />
                 </div>
                 <div className="stat-details">
-                  <h3>Admin Users</h3>
-                  <p className="stat-number">{adminUsers}</p>
+                  <h3>Total Orders</h3>
+                  <p className="stat-number">{totalOrders}</p>
                 </div>
               </div>
 
               <div className="stat-card">
                 <div className="stat-icon customers">
-                  <FaUsers />
+                  <FaChartLine />
                 </div>
                 <div className="stat-details">
-                  <h3>Customers</h3>
-                  <p className="stat-number">{regularUsers}</p>
+                  <h3>Pending Orders</h3>
+                  <p className="stat-number">{pendingOrders}</p>
                 </div>
               </div>
 
@@ -340,7 +557,7 @@ const AdminDashboard = () => {
                 </div>
                 <div className="stat-details">
                   <h3>Total Revenue</h3>
-                  <p className="stat-number">Coming Soon</p>
+                  <p className="stat-number">৳{totalRevenue}</p>
                 </div>
               </div>
             </div>
@@ -348,6 +565,24 @@ const AdminDashboard = () => {
             <div className="welcome-card">
               <h2>Welcome to Admin Dashboard</h2>
               <p>Manage your pizza restaurant efficiently from this central hub.</p>
+              <div style={{ marginTop: '20px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '15px' }}>
+                <div style={{ padding: '15px', background: '#fef3c7', borderRadius: '8px', borderLeft: '4px solid #fbbf24' }}>
+                  <h4 style={{ margin: 0, color: '#92400e' }}>⏳ Pending</h4>
+                  <p style={{ margin: '5px 0 0 0', fontSize: '1.5rem', fontWeight: '700', color: '#92400e' }}>{pendingOrders}</p>
+                </div>
+                <div style={{ padding: '15px', background: '#d1fae5', borderRadius: '8px', borderLeft: '4px solid #10b981' }}>
+                  <h4 style={{ margin: 0, color: '#065f46' }}>✅ Completed</h4>
+                  <p style={{ margin: '5px 0 0 0', fontSize: '1.5rem', fontWeight: '700', color: '#065f46' }}>{completedOrders}</p>
+                </div>
+                <div style={{ padding: '15px', background: '#dbeafe', borderRadius: '8px', borderLeft: '4px solid #3b82f6' }}>
+                  <h4 style={{ margin: 0, color: '#1e40af' }}>👥 Customers</h4>
+                  <p style={{ margin: '5px 0 0 0', fontSize: '1.5rem', fontWeight: '700', color: '#1e40af' }}>{regularUsers}</p>
+                </div>
+                <div style={{ padding: '15px', background: '#fee2e2', borderRadius: '8px', borderLeft: '4px solid #ef4444' }}>
+                  <h4 style={{ margin: 0, color: '#991b1b' }}>👑 Admins</h4>
+                  <p style={{ margin: '5px 0 0 0', fontSize: '1.5rem', fontWeight: '700', color: '#991b1b' }}>{adminUsers}</p>
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -462,7 +697,7 @@ const AdminDashboard = () => {
                       <th>Total</th>
                       <th>Status</th>
                       <th>Date</th>
-                      <th>Action</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -478,47 +713,204 @@ const AdminDashboard = () => {
                         <td>৳{order.total}</td>
                         <td>
                           <span className={`status-badge ${order.status}`}>
-                            {order.status}
+                            {order.status === 'pending' && '⏳ Pending'}
+                            {order.status === 'completed' && '✔️ Completed'}
+                            {/* Fallback for old statuses */}
+                            {!['pending', 'completed'].includes(order.status) && `${order.status}`}
                           </span>
                         </td>
                         <td>
                           {order.orderDate ? new Date(order.orderDate).toLocaleString() : 'N/A'}
                         </td>
                         <td>
-                          <button 
-                            className="view-order-btn"
-                            onClick={() => {
-                              const customerInfo = order.customerInfo || {};
-                              Swal.fire({
-                                title: `Order #${order.orderNumber}`,
-                                html: `
-                                  <div style="text-align: left;">
-                                    <p><strong>Customer:</strong> ${customerInfo.fullName || 'N/A'}</p>
-                                    <p><strong>Phone:</strong> ${customerInfo.phoneNumber || 'N/A'}</p>
-                                    <p><strong>Address:</strong> ${customerInfo.fullAddress || 'N/A'}</p>
-                                    <p><strong>Payment:</strong> ${order.paymentMethod || customerInfo.paymentMethod || 'N/A'}</p>
-                                    ${customerInfo.specialInstructions ? `<p><strong>Instructions:</strong> ${customerInfo.specialInstructions}</p>` : ''}
-                                    <hr style="margin: 15px 0;">
-                                    <p><strong>Items:</strong></p>
-                                    <ul style="list-style: none; padding: 0;">
-                                      ${order.items?.map(item => `
-                                        <li style="margin: 5px 0;">
-                                          ${item.name} ${item.size ? `(${item.size})` : ''} × ${item.quantity} - ৳${item.price * item.quantity}
-                                        </li>
-                                      `).join('') || 'No items'}
-                                    </ul>
-                                    <hr style="margin: 15px 0;">
-                                    <p><strong>Subtotal:</strong> ৳${order.subtotal || 0}</p>
-                                    <p style="font-size: 18px;"><strong>Total:</strong> ৳${order.total || 0}</p>
-                                  </div>
-                                `,
-                                width: 600,
-                                confirmButtonColor: '#dc2626'
-                              });
-                            }}
-                          >
-                            <FaEye /> View
-                          </button>
+                          <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                            <button 
+                              className="view-order-btn"
+                              onClick={() => {
+                                const customerInfo = order.customerInfo || {};
+                                const statusConfig = {
+                                  pending: { color: '#fef3c7', textColor: '#92400e', icon: '⏳', label: 'Pending' },
+                                  completed: { color: '#d1fae5', textColor: '#065f46', icon: '✔️', label: 'Completed' }
+                                };
+                                const currentStatus = statusConfig[order.status] || { color: '#e5e7eb', textColor: '#6b7280', icon: '📋', label: order.status };
+                                
+                                Swal.fire({
+                                  title: `
+                                    <div style="display: flex; align-items: center; justify-content: center; gap: 12px; padding: 5px; background: linear-gradient(135deg, #dc2626, #991b1b); margin: -20px -20px 0 -20px; padding: 20px; border-radius: 8px 8px 0 0;">
+                                      <span style="font-size: 2rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));">🍕</span>
+                                      <div style="text-align: left;">
+                                        <div style="font-size: 1.1rem; font-weight: 700; color: white; text-shadow: 0 2px 4px rgba(0,0,0,0.2);">Order #${order.orderNumber}</div>
+                                        <div style="font-size: 0.8rem; color: rgba(255,255,255,0.9); font-weight: 500; background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 12px; display: inline-block; margin-top: 4px;">${currentStatus.icon} ${currentStatus.label}</div>
+                                      </div>
+                                    </div>
+                                  `,
+                                  html: `
+                                    <style>
+                                      .order-popup-content::-webkit-scrollbar {
+                                        width: 6px;
+                                      }
+                                      .order-popup-content::-webkit-scrollbar-track {
+                                        background: #f1f1f1;
+                                        border-radius: 10px;
+                                      }
+                                      .order-popup-content::-webkit-scrollbar-thumb {
+                                        background: #dc2626;
+                                        border-radius: 10px;
+                                      }
+                                      .order-popup-content::-webkit-scrollbar-thumb:hover {
+                                        background: #991b1b;
+                                      }
+                                      .item-card {
+                                        transition: transform 0.2s ease, box-shadow 0.2s ease;
+                                      }
+                                      .item-card:hover {
+                                        transform: translateX(3px);
+                                        box-shadow: 0 3px 8px rgba(0,0,0,0.1) !important;
+                                      }
+                                    </style>
+                                    <div class="order-popup-content" style="text-align: left; padding: 15px; max-height: 65vh; overflow-y: auto;">
+
+                                      <!-- Customer Information -->
+                                      <div style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); padding: 12px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #fbbf24; box-shadow: 0 3px 10px rgba(251, 191, 36, 0.2);">
+                                        <h3 style="margin: 0 0 10px 0; color: #92400e; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; font-weight: 700;">
+                                          <span style="font-size: 1.2rem; background: white; padding: 4px 8px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">👤</span> Customer Details
+                                        </h3>
+                                        <div style="display: grid; gap: 6px; font-size: 0.8rem;">
+                                          <div style="display: flex; gap: 8px; padding: 6px; background: rgba(255,255,255,0.6); border-radius: 6px;">
+                                            <span style="font-weight: 700; color: #92400e; min-width: 60px;">Name:</span>
+                                            <span style="color: #374151; font-weight: 500;">${customerInfo.fullName || 'N/A'}</span>
+                                          </div>
+                                          <div style="display: flex; gap: 8px; padding: 6px; background: rgba(255,255,255,0.6); border-radius: 6px;">
+                                            <span style="font-weight: 700; color: #92400e; min-width: 60px;">📞 Phone:</span>
+                                            <span style="color: #374151; font-weight: 500;">${customerInfo.phoneNumber || 'N/A'}</span>
+                                          </div>
+                                          <div style="display: flex; gap: 8px; padding: 6px; background: rgba(255,255,255,0.6); border-radius: 6px;">
+                                            <span style="font-weight: 700; color: #92400e; min-width: 60px;">📍 Address:</span>
+                                            <span style="color: #374151; font-weight: 500;">${customerInfo.fullAddress || 'N/A'}</span>
+                                          </div>
+                                          ${customerInfo.specialInstructions ? `
+                                            <div style="display: flex; gap: 8px; margin-top: 4px; padding: 8px; background: rgba(251, 191, 36, 0.2); border-radius: 6px; border: 1px dashed #fbbf24;">
+                                              <span style="font-weight: 700; color: #92400e; min-width: 60px;">📝 Notes:</span>
+                                              <span style="color: #374151; font-style: italic; font-weight: 500;">${customerInfo.specialInstructions}</span>
+                                            </div>
+                                          ` : ''}
+                                        </div>
+                                      </div>
+
+                                      <!-- Order Items -->
+                                      <div style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); padding: 12px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #3b82f6; box-shadow: 0 3px 10px rgba(59, 130, 246, 0.2);">
+                                        <h3 style="margin: 0 0 10px 0; color: #1e40af; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; font-weight: 700;">
+                                          <span style="font-size: 1.2rem; background: white; padding: 4px 8px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">🍕</span> Order Items
+                                        </h3>
+                                        <div style="display: grid; gap: 6px; max-height: 180px; overflow-y: auto; padding-right: 5px;">
+                                          ${order.items?.map((item, idx) => `
+                                            <div class="item-card" style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: white; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); border-left: 3px solid #3b82f6;">
+                                              <div style="flex: 1;">
+                                                <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
+                                                  <span style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 700;">#${idx + 1}</span>
+                                                  <span style="font-weight: 700; color: #1e40af; font-size: 0.85rem;">
+                                                    ${item.name}
+                                                  </span>
+                                                  ${item.size ? `<span style="background: #e0e7ff; color: #4338ca; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 600;">${item.size}</span>` : ''}
+                                                </div>
+                                                <div style="color: #6b7280; font-size: 0.75rem; display: flex; align-items: center; gap: 4px;">
+                                                  <span style="background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Qty: ${item.quantity}</span>
+                                                  <span style="color: #9ca3af;">×</span>
+                                                  <span style="font-weight: 600;">৳${item.price}</span>
+                                                </div>
+                                              </div>
+                                              <div style="font-weight: 700; color: #dc2626; font-size: 0.95rem; background: linear-gradient(135deg, #fee2e2, #fecaca); padding: 6px 12px; border-radius: 8px; box-shadow: 0 2px 4px rgba(220, 38, 38, 0.2);">
+                                                ৳${item.price * item.quantity}
+                                              </div>
+                                            </div>
+                                          `).join('') || '<p style="color: #6b7280; text-align: center; font-size: 0.85rem; padding: 20px;">No items</p>'}
+                                        </div>
+                                      </div>
+
+                                      <!-- Total Amount -->
+                                      <div style="background: linear-gradient(135deg, #dc2626, #991b1b); padding: 14px 16px; border-radius: 12px; box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4); position: relative; overflow: hidden;">
+                                        <div style="position: absolute; top: -20px; right: -20px; width: 80px; height: 80px; background: rgba(255,255,255,0.1); border-radius: 50%; filter: blur(20px);"></div>
+                                        <div style="position: relative; display: flex; justify-content: space-between; align-items: center;">
+                                          <div style="display: flex; align-items: center; gap: 8px;">
+                                            <span style="font-size: 1.5rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));">💰</span>
+                                            <span style="color: white; font-weight: 700; font-size: 1rem; text-shadow: 0 2px 4px rgba(0,0,0,0.2);">Total Amount</span>
+                                          </div>
+                                          <span style="color: white; font-weight: 800; font-size: 1.4rem; text-shadow: 0 2px 8px rgba(0,0,0,0.3); background: rgba(255,255,255,0.2); padding: 6px 16px; border-radius: 10px;">৳${order.total || 0}</span>
+                                        </div>
+                                      </div>
+
+                                      <!-- Order Date -->
+                                      <div style="text-align: center; margin-top: 12px; padding: 10px; background: linear-gradient(135deg, #f3f4f6, #e5e7eb); border-radius: 8px;">
+                                        <p style="margin: 0; color: #374151; font-size: 0.8rem; font-weight: 600;">
+                                          📅 ${order.orderDate ? new Date(order.orderDate).toLocaleString('en-US', { 
+                                            month: 'short', 
+                                            day: 'numeric',
+                                            hour: '2-digit',
+                                            minute: '2-digit'
+                                          }) : 'N/A'}
+                                        </p>
+                                      </div>
+                                    </div>
+                                  `,
+                                  width: 550,
+                                  confirmButtonColor: '#dc2626',
+                                  confirmButtonText: '✓ Close',
+                                  showClass: {
+                                    popup: 'animate__animated animate__fadeInDown animate__faster'
+                                  },
+                                  customClass: {
+                                    popup: 'order-details-popup',
+                                    title: 'order-details-title',
+                                    confirmButton: 'order-confirm-btn'
+                                  },
+                                  didOpen: () => {
+                                    const style = document.createElement('style');
+                                    style.innerHTML = `
+                                      .order-details-popup {
+                                        border-radius: 12px !important;
+                                        overflow: hidden !important;
+                                      }
+                                      .order-details-title {
+                                        padding: 0 !important;
+                                        margin: 0 !important;
+                                      }
+                                      .order-confirm-btn {
+                                        font-weight: 700 !important;
+                                        padding: 12px 32px !important;
+                                        border-radius: 8px !important;
+                                        font-size: 0.95rem !important;
+                                        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3) !important;
+                                        transition: all 0.3s ease !important;
+                                      }
+                                      .order-confirm-btn:hover {
+                                        transform: translateY(-2px) !important;
+                                        box-shadow: 0 6px 16px rgba(220, 38, 38, 0.4) !important;
+                                      }
+                                    `;
+                                    document.head.appendChild(style);
+                                  }
+                                });
+                              }}
+                            >
+                              <FaEye /> View
+                            </button>
+                            <button 
+                              className="make-admin-btn"
+                              style={{ 
+                                background: order.status === 'completed' 
+                                  ? 'linear-gradient(135deg, #9ca3af, #6b7280)' 
+                                  : 'linear-gradient(135deg, #3b82f6, #1d4ed8)', 
+                                minWidth: '120px',
+                                cursor: order.status === 'completed' ? 'not-allowed' : 'pointer',
+                                opacity: order.status === 'completed' ? 0.6 : 1
+                              }}
+                              onClick={() => handleUpdateOrderStatus(order._id, order.status, order.orderNumber)}
+                              disabled={order.status === 'completed'}
+                              title={order.status === 'completed' ? 'Completed orders cannot be updated' : 'Update order status'}
+                            >
+                              {order.status === 'completed' ? '🔒 Locked' : '🔄 Update Status'}
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}

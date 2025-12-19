@@ -393,7 +393,6 @@
   border-radius: 50px;
   font-size: 0.875rem;
   font-weight: 600;
-  text-transform: capitalize;
 }
 
 .status-badge.pending {
@@ -401,9 +400,29 @@
   color: #92400e;
 }
 
-.status-badge.processing {
+.status-badge.confirmed {
   background: #dbeafe;
   color: #1e40af;
+}
+
+.status-badge.preparing {
+  background: #fce7f3;
+  color: #9f1239;
+}
+
+.status-badge.ready {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+
+.status-badge.on-the-way {
+  background: #ddd6fe;
+  color: #5b21b6;
+}
+
+.status-badge.delivered {
+  background: #d1fae5;
+  color: #065f46;
 }
 
 .status-badge.completed {
@@ -414,6 +433,11 @@
 .status-badge.cancelled {
   background: #fee2e2;
   color: #991b1b;
+}
+
+.status-badge.processing {
+  background: #dbeafe;
+  color: #1e40af;
 }
 
 .view-order-btn {

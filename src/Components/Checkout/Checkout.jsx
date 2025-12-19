@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../../Context/CartContext'
 import useAxiosPublic from '../../Hooks/useAxiosPublic'
+import Swal from 'sweetalert2'
 import './Checkout.css'
 
 const Checkout = () => {
@@ -34,12 +35,22 @@ const Checkout = () => {
     e.preventDefault()
     
     if (!formData.fullName || !formData.phoneNumber || !formData.fullAddress) {
-      alert('Please fill in all required fields.')
+      Swal.fire({
+        icon: 'warning',
+        title: 'Missing Information',
+        text: 'Please fill in all required fields.',
+        confirmButtonColor: '#dc2626'
+      })
       return
     }
 
     if (cartItems.length === 0) {
-      alert('Your cart is empty!')
+      Swal.fire({
+        icon: 'error',
+        title: 'Empty Cart',
+        text: 'Your cart is empty!',
+        confirmButtonColor: '#dc2626'
+      })
       return
     }
 
@@ -72,17 +83,32 @@ const Checkout = () => {
       const response = await axiosPublic.post('/orders', orderData)
 
       if (response.data.success) {
-        alert(`Order placed successfully! Your order number is: ${response.data.orderNumber}`)
-        
-        // Clear cart
-        clearCart()
-        
-        // Redirect to home or order confirmation page
-        navigate('/')
+        Swal.fire({
+          icon: 'success',
+          title: 'Order Received! 🎉',
+          html: `
+            <p style="font-size: 1.1rem; margin-bottom: 10px;">Thank you for your order!</p>
+            <p style="font-size: 1rem; color: #6b7280;">Order Number: <strong style="color: #dc2626;">${response.data.orderNumber}</strong></p>
+            <p style="font-size: 0.95rem; color: #6b7280; margin-top: 10px;">We'll call you shortly to confirm your order.</p>
+          `,
+          confirmButtonColor: '#dc2626',
+          confirmButtonText: 'Great!'
+        }).then(() => {
+          // Clear cart
+          clearCart()
+          
+          // Redirect to home
+          navigate('/')
+        })
       }
     } catch (error) {
       console.error('Error placing order:', error)
-      alert('Failed to place order. Please try again or call us at 01874327077')
+      Swal.fire({
+        icon: 'error',
+        title: 'Order Failed',
+        text: 'Failed to place order. Please try again or call us at 01874327077',
+        confirmButtonColor: '#dc2626'
+      })
     } finally {
       setIsSubmitting(false)
     }

@@ -436,6 +436,79 @@ async function run() {
       }
     });
 
+    // Update order status (admin only)
+    app.patch('/orders/:id', verifyAdmin, async (req, res) => {
+      try {
+        const id = req.params.id;
+        const { status } = req.body;
+        
+        // Validate status
+        const validStatuses = ['pending', 'confirmed', 'preparing', 'ready', 'on-the-way', 'delivered', 'completed', 'cancelled'];
+        if (!validStatuses.includes(status)) {
+          return res.status(400).send({ 
+            success: false,
+            message: 'Invalid status value' 
+          });
+        }
+        
+        const filter = { _id: new ObjectId(id) };
+        const updateDoc = {
+          $set: {
+            status: status,
+            updatedAt: new Date()
+          }
+        };
+        
+        const result = await ordersCollection.updateOne(filter, updateDoc);
+        
+        if (result.modifiedCount > 0) {
+          res.send({ 
+            success: true, 
+            message: 'Order status updated successfully' 
+          });
+        } else {
+          res.status(404).send({ 
+            success: false, 
+            message: 'Order not found' 
+          });
+        }
+      } catch (error) {
+        res.status(500).send({ 
+          success: false,
+          message: 'Error updating order status', 
+          error: error.message 
+        });
+      }
+    });
+
+    // Delete order (admin only)
+    app.delete('/orders/:id', verifyAdmin, async (req, res) => {
+      try {
+        const id = req.params.id;
+        const filter = { _id: new ObjectId(id) };
+        
+        const result = await ordersCollection.deleteOne(filter);
+        
+        if (result.deletedCount > 0) {
+          res.send({ 
+            success: true, 
+            message: 'Order deleted successfully' 
+          });
+        } else {
+          res.status(404).send({ 
+            success: false, 
+            message: 'Order not found' 
+          });
+        }
+      } catch (error) {
+        res.status(500).send({ 
+          success: false,
+          message: 'Error deleting order', 
+          error: error.message 
+        });
+      }
+    });
+
     // Reviews API endpoints
     // Get all reviews
     app.get('/reviews', async (req, res) => {
