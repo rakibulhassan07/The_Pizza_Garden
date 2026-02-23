@@ -3,10 +3,11 @@ import { useContext } from 'react';
 import { AuthContext } from '../../provider/AuthProvider';
 import useUsers from '../../Hooks/useUsers';
 import useOrders from '../../Hooks/useOrders';
+import useMenu from '../../Hooks/useMenu';
 import useAdmin from '../../Hooks/useAdmin';
 import useAxiosPublic from '../../Hooks/useAxiosPublic';
 import Swal from 'sweetalert2';
-import { FaUsers, FaShoppingBag, FaChartLine, FaDollarSign, FaUserShield, FaSignOutAlt, FaUserCog, FaEye } from 'react-icons/fa';
+import { FaUsers, FaShoppingBag, FaChartLine, FaDollarSign, FaUserShield, FaSignOutAlt, FaUserCog, FaEye, FaUtensils, FaEdit, FaTrash, FaPlus } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import './AdminDashboard.css';
 
@@ -14,8 +15,10 @@ const AdminDashboard = () => {
   const { user, logOut } = useContext(AuthContext);
   const [users, loading, refetch] = useUsers();
   const [orders, ordersLoading, refetchOrders] = useOrders();
+  const [menu, menuLoading, refetchMenu] = useMenu();
   const [isAdmin, isAdminLoading] = useAdmin();
   const [activeTab, setActiveTab] = useState('overview');
+  const [editingItem, setEditingItem] = useState(null);
   const navigate = useNavigate();
   const axiosPublic = useAxiosPublic();
 
@@ -441,6 +444,308 @@ const AdminDashboard = () => {
     });
   };
 
+  // Menu Management Functions
+  const handleEditMenuItem = (item) => {
+    setEditingItem(item);
+    
+    Swal.fire({
+      title: '<span style="color: #dc2626;">🍕 Edit Menu Item</span>',
+      html: `
+        <div style="text-align: left;">
+          <label style="display: block; margin-bottom: 8px; font-weight: 600;">Item Name:</label>
+          <input id="item-name" type="text" value="${item.name || ''}" class="swal2-input" style="width: 100%; margin: 0 0 15px 0;" />
+          
+          <label style="display: block; margin-bottom: 8px; font-weight: 600;">Description:</label>
+          <textarea id="item-description" class="swal2-input" style="width: 100%; height: 80px; margin: 0 0 15px 0;" placeholder="Item description">${item.description || ''}</textarea>
+          
+          <label style="display: block; margin-bottom: 8px; font-weight: 600;">Category:</label>
+          <select id="item-category" class="swal2-input" style="width: 100%; margin: 0 0 15px 0;">
+            <option value="Pizza" ${item.category === 'Pizza' ? 'selected' : ''}>Pizza</option>
+            <option value="Pasta" ${item.category === 'Pasta' ? 'selected' : ''}>Pasta</option>
+            <option value="Burger" ${item.category === 'Burger' ? 'selected' : ''}>Burger</option>
+            <option value="Sandwich" ${item.category === 'Sandwich' ? 'selected' : ''}>Sandwich</option>
+            <option value="Chowmeine" ${item.category === 'Chowmeine' ? 'selected' : ''}>Chowmeine</option>
+            <option value="Shawarma" ${item.category === 'Shawarma' ? 'selected' : ''}>Shawarma</option>
+            <option value="Momos" ${item.category === 'Momos' ? 'selected' : ''}>Momos</option>
+            <option value="Wings" ${item.category === 'Wings' ? 'selected' : ''}>Wings</option>
+            <option value="Fry" ${item.category === 'Fry' ? 'selected' : ''}>Fry</option>
+            <option value="Drinks" ${item.category === 'Drinks' ? 'selected' : ''}>Drinks</option>
+            <option value="Soup" ${item.category === 'Soup' ? 'selected' : ''}>Soup</option>
+            <option value="Salad" ${item.category === 'Salad' ? 'selected' : ''}>Salad</option>
+            <option value="Smoothie" ${item.category === 'Smoothie' ? 'selected' : ''}>Smoothie</option>
+            <option value="Special Combo Offer" ${item.category === 'Special Combo Offer' ? 'selected' : ''}>Special Combo Offer</option>
+          </select>
+          
+          <label style="display: block; margin-bottom: 8px; font-weight: 600;">Price (BDT):</label>
+          <input id="item-price" type="number" value="${item.price || ''}" class="swal2-input" style="width: 100%; margin: 0 0 15px 0;" min="0" step="1" />
+          
+          <label style="display: block; margin-bottom: 8px; font-weight: 600;">Image URL:</label>
+          <input id="item-image" type="url" value="${item.image || ''}" class="swal2-input" style="width: 100%; margin: 0 0 15px 0;" placeholder="https://..." />
+          
+          <div style="display: flex; align-items: center; margin-bottom: 15px;">
+            <input id="item-available" type="checkbox" ${item.isAvailable !== false ? 'checked' : ''} style="margin-right: 8px;" />
+            <label for="item-available" style="font-weight: 600;">Available for order</label>
+          </div>
+        </div>
+      `,
+      width: 600,
+      showCancelButton: true,
+      confirmButtonColor: '#dc2626',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: '💾 Save Changes',
+      cancelButtonText: 'Cancel',
+      preConfirm: () => {
+        const name = document.getElementById('item-name').value;
+        const description = document.getElementById('item-description').value;
+        const category = document.getElementById('item-category').value;
+        const price = document.getElementById('item-price').value;
+        const image = document.getElementById('item-image').value;
+        const isAvailable = document.getElementById('item-available').checked;
+
+        if (!name.trim()) {
+          Swal.showValidationMessage('Item name is required');
+          return false;
+        }
+        
+        if (price && price <= 0) {
+          Swal.showValidationMessage('Price must be greater than 0');
+          return false;
+        }
+
+        // Only include fields that have values or have been explicitly set
+        const updateData = {};
+        
+        if (name.trim()) updateData.name = name.trim();
+        if (description.trim()) updateData.description = description.trim();
+        if (category) updateData.category = category;
+        if (price) updateData.price = parseInt(price);
+        if (image.trim()) updateData.image = image.trim();
+        updateData.isAvailable = isAvailable; // Always include availability
+
+        return updateData;
+      }
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const updatedData = result.value;
+        
+        // Show loading
+        Swal.fire({
+          title: 'Updating Menu Item...',
+          html: 'Please wait while we update the menu item',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          }
+        });
+
+        // Update menu item
+        axiosPublic.patch(`/menu/${item._id}`, updatedData, {
+          params: { email: user?.email }
+        })
+          .then(res => {
+            if (res.data.success) {
+              refetchMenu();
+              Swal.fire({
+                icon: 'success',
+                title: 'Menu Item Updated!',
+                text: 'The menu item has been successfully updated.',
+                confirmButtonColor: '#dc2626'
+              });
+            }
+          })
+          .catch(error => {
+            const errorMsg = error.response?.data?.message || 'Failed to update menu item.';
+            Swal.fire({
+              icon: 'error',
+              title: 'Update Failed',
+              text: errorMsg,
+              confirmButtonColor: '#dc2626'
+            });
+            console.error('Error updating menu item:', error);
+          });
+      }
+    });
+  };
+
+  const handleDeleteMenuItem = (item) => {
+    Swal.fire({
+      title: 'Are you sure?',
+      html: `
+        <div style="text-align: center;">
+          <div style="font-size: 4rem; margin-bottom: 15px;">🗑️</div>
+          <p style="font-size: 1.1rem; margin-bottom: 10px;">This will permanently delete:</p>
+          <div style="background: #fee2e2; padding: 15px; border-radius: 8px; margin: 15px 0;">
+            <h3 style="margin: 0; color: #dc2626;">${item.name}</h3>
+            <p style="margin: 5px 0 0 0; color: #6b7280;">${item.category} - ৳${item.price}</p>
+          </div>
+          <p style="color: #ef4444; font-weight: 600;">This action cannot be undone!</p>
+        </div>
+      `,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#dc2626',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: '🗑️ Yes, Delete It',
+      cancelButtonText: 'Cancel'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        // Show loading
+        Swal.fire({
+          title: 'Deleting Menu Item...',
+          html: 'Please wait while we remove the menu item',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          }
+        });
+
+        // Delete menu item
+        axiosPublic.delete(`/menu/${item._id}`, {
+          params: { email: user?.email }
+        })
+          .then(res => {
+            if (res.data.success) {
+              refetchMenu();
+              Swal.fire({
+                icon: 'success',
+                title: 'Menu Item Deleted!',
+                text: 'The menu item has been permanently removed.',
+                confirmButtonColor: '#dc2626'
+              });
+            }
+          })
+          .catch(error => {
+            const errorMsg = error.response?.data?.message || 'Failed to delete menu item.';
+            Swal.fire({
+              icon: 'error',
+              title: 'Delete Failed',
+              text: errorMsg,
+              confirmButtonColor: '#dc2626'
+            });
+            console.error('Error deleting menu item:', error);
+          });
+      }
+    });
+  };
+
+  const handleAddMenuItem = () => {
+    Swal.fire({
+      title: '<span style="color: #dc2626;">🍕 Add New Menu Item</span>',
+      html: `
+        <div style="text-align: left;">
+          <label style="display: block; margin-bottom: 8px; font-weight: 600;">Item Name:</label>
+          <input id="new-item-name" type="text" class="swal2-input" style="width: 100%; margin: 0 0 15px 0;" placeholder="Enter item name" />
+          
+          <label style="display: block; margin-bottom: 8px; font-weight: 600;">Description:</label>
+          <textarea id="new-item-description" class="swal2-input" style="width: 100%; height: 80px; margin: 0 0 15px 0;" placeholder="Enter item description"></textarea>
+          
+          <label style="display: block; margin-bottom: 8px; font-weight: 600;">Category:</label>
+          <select id="new-item-category" class="swal2-input" style="width: 100%; margin: 0 0 15px 0;">
+            <option value="">Select Category</option>
+            <option value="Pizza">Pizza</option>
+            <option value="Pasta">Pasta</option>
+            <option value="Burger">Burger</option>
+            <option value="Sandwich">Sandwich</option>
+            <option value="Chowmeine">Chowmeine</option>
+            <option value="Shawarma">Shawarma</option>
+            <option value="Momos">Momos</option>
+            <option value="Wings">Wings</option>
+            <option value="Fry">Fry</option>
+            <option value="Drinks">Drinks</option>
+            <option value="Soup">Soup</option>
+            <option value="Salad">Salad</option>
+            <option value="Smoothie">Smoothie</option>
+            <option value="Special Combo Offer">Special Combo Offer</option>
+          </select>
+          
+          <label style="display: block; margin-bottom: 8px; font-weight: 600;">Price (BDT):</label>
+          <input id="new-item-price" type="number" class="swal2-input" style="width: 100%; margin: 0 0 15px 0;" placeholder="0" min="0" step="1" />
+          
+          <label style="display: block; margin-bottom: 8px; font-weight: 600;">Image URL:</label>
+          <input id="new-item-image" type="url" class="swal2-input" style="width: 100%; margin: 0 0 15px 0;" placeholder="https://..." />
+          
+          <div style="display: flex; align-items: center; margin-bottom: 15px;">
+            <input id="new-item-available" type="checkbox" checked style="margin-right: 8px;" />
+            <label for="new-item-available" style="font-weight: 600;">Available for order</label>
+          </div>
+        </div>
+      `,
+      width: 600,
+      showCancelButton: true,
+      confirmButtonColor: '#dc2626',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: '➕ Add Menu Item',
+      cancelButtonText: 'Cancel',
+      preConfirm: () => {
+        const name = document.getElementById('new-item-name').value;
+        const description = document.getElementById('new-item-description').value;
+        const category = document.getElementById('new-item-category').value;
+        const price = document.getElementById('new-item-price').value;
+        const image = document.getElementById('new-item-image').value;
+        const isAvailable = document.getElementById('new-item-available').checked;
+
+        if (!name || !category || !price) {
+          Swal.showValidationMessage('Please fill all required fields');
+          return false;
+        }
+        
+        if (price <= 0) {
+          Swal.showValidationMessage('Price must be greater than 0');
+          return false;
+        }
+
+        return {
+          name,
+          description,
+          category,
+          price: parseInt(price),
+          image,
+          isAvailable
+        };
+      }
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const newItemData = result.value;
+        
+        // Show loading
+        Swal.fire({
+          title: 'Adding Menu Item...',
+          html: 'Please wait while we add the new menu item',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          }
+        });
+
+        // Add new menu item
+        axiosPublic.post('/menu', newItemData, {
+          params: { email: user?.email }
+        })
+          .then(res => {
+            if (res.data.success) {
+              refetchMenu();
+              Swal.fire({
+                icon: 'success',
+                title: 'Menu Item Added!',
+                text: 'The new menu item has been successfully added.',
+                confirmButtonColor: '#dc2626'
+              });
+            }
+          })
+          .catch(error => {
+            const errorMsg = error.response?.data?.message || 'Failed to add menu item.';
+            Swal.fire({
+              icon: 'error',
+              title: 'Add Failed',
+              text: errorMsg,
+              confirmButtonColor: '#dc2626'
+            });
+            console.error('Error adding menu item:', error);
+          });
+      }
+    });
+  };
+
   // Calculate statistics
   const totalUsers = users.length;
   const adminUsers = users.filter(u => u.role === 'admin').length;
@@ -454,7 +759,7 @@ const AdminDashboard = () => {
     .filter(o => o.status === 'completed' || o.status === 'delivered')
     .reduce((sum, order) => sum + (order.total || 0), 0);
 
-  if (loading) {
+  if (loading || menuLoading) {
     return (
       <div className="flex flex-col justify-center items-center min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
         <div className="relative">
@@ -495,6 +800,12 @@ const AdminDashboard = () => {
             onClick={() => setActiveTab('orders')}
           >
             <FaShoppingBag /> Orders
+          </button>
+          <button 
+            className={`nav-item ${activeTab === 'menu' ? 'active' : ''}`}
+            onClick={() => setActiveTab('menu')}
+          >
+            <FaUtensils /> Menu Management
           </button>
         </nav>
 
@@ -916,6 +1227,286 @@ const AdminDashboard = () => {
                     ))}
                   </tbody>
                 </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Menu Management Tab */}
+        {activeTab === 'menu' && (
+          <div className="menu-section">
+            <div className="section-header">
+              <div>
+                <h2>Menu Management</h2>
+                <span className="user-count">{menu.length} items</span>
+              </div>
+              <button 
+                className="add-admin-btn"
+                onClick={handleAddMenuItem}
+                style={{
+                  background: 'linear-gradient(135deg, #10b981, #059669)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}
+              >
+                <FaPlus /> Add New Item
+              </button>
+            </div>
+
+            {menuLoading ? (
+              <div className="flex justify-center items-center py-8">
+                <div className="relative">
+                  <div className="w-16 h-16 border-4 border-red-200 border-t-red-600 rounded-full animate-spin"></div>
+                </div>
+              </div>
+            ) : menu.length === 0 ? (
+              <div className="coming-soon">
+                <FaUtensils className="coming-soon-icon" />
+                <h3>No Menu Items</h3>
+                <p>Add menu items to start building your restaurant menu.</p>
+              </div>
+            ) : (
+              <div className="menu-categories-container">
+                {(() => {
+                  // Group menu items by category
+                  const groupedMenu = menu.reduce((acc, item) => {
+                    const category = item.category || 'Uncategorized';
+                    if (!acc[category]) {
+                      acc[category] = [];
+                    }
+                    acc[category].push(item);
+                    return acc;
+                  }, {});
+
+                  // Get categories in a specific order
+                  const categoryOrder = [
+                    'Special Combo Offer',
+                    'Pizza', 
+                    'Pasta',
+                    'Burger',
+                    'Sandwich',
+                    'Chowmeine',
+                    'Shawarma',
+                    'Momos',
+                    'Wings',
+                    'Lollipop',
+                    'Fry',
+                    'Nachos',
+                    'Meat Box',
+                    'Salad',
+                    'Soup',
+                    'Smoothie',
+                    'Drinks',
+                    'Combo Offer',
+                    'Uncategorized'
+                  ];
+
+                  const sortedCategories = categoryOrder.filter(cat => groupedMenu[cat]);
+                  // Add any categories not in the predefined order
+                  Object.keys(groupedMenu).forEach(cat => {
+                    if (!categoryOrder.includes(cat)) {
+                      sortedCategories.push(cat);
+                    }
+                  });
+
+                  return sortedCategories.map((category, categoryIndex) => (
+                    <div key={category} className="category-section-admin" style={{ marginBottom: '40px' }}>
+                      {/* Category Header */}
+                      <div style={{
+                        background: category === 'Special Combo Offer' 
+                          ? 'linear-gradient(135deg, #dc2626, #991b1b)' 
+                          : 'linear-gradient(135deg, #374151, #1f2937)',
+                        padding: '15px 20px',
+                        borderRadius: '12px 12px 0 0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                      }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                          <span style={{ 
+                            fontSize: '1.5rem',
+                            filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))'
+                          }}>
+                            {category === 'Pizza' && '🍕'}
+                            {category === 'Pasta' && '🍝'}
+                            {category === 'Burger' && '🍔'}
+                            {category === 'Sandwich' && '🥪'}
+                            {category === 'Chowmeine' && '🍜'}
+                            {category === 'Shawarma' && '🌯'}
+                            {category === 'Momos' && '🥟'}
+                            {category === 'Wings' && '🍗'}
+                            {category === 'Fry' && '🍟'}
+                            {category === 'Drinks' && '🥤'}
+                            {category === 'Soup' && '🍲'}
+                            {category === 'Salad' && '🥗'}
+                            {category === 'Smoothie' && '🥤'}
+                            {category === 'Special Combo Offer' && '🎯'}
+                            {!['Pizza', 'Pasta', 'Burger', 'Sandwich', 'Chowmeine', 'Shawarma', 'Momos', 'Wings', 'Fry', 'Drinks', 'Soup', 'Salad', 'Smoothie', 'Special Combo Offer'].includes(category) && '🍽️'}
+                          </span>
+                          <div>
+                            <h3 style={{ 
+                              margin: 0, 
+                              color: 'white', 
+                              fontSize: '1.3rem', 
+                              fontWeight: '700',
+                              textShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                            }}>
+                              {category}
+                            </h3>
+                            <p style={{ 
+                              margin: 0, 
+                              color: 'rgba(255,255,255,0.8)', 
+                              fontSize: '0.9rem',
+                              fontWeight: '500'
+                            }}>
+                              {groupedMenu[category].length} item{groupedMenu[category].length !== 1 ? 's' : ''}
+                            </p>
+                          </div>
+                        </div>
+                        {category === 'Special Combo Offer' && (
+                          <div style={{
+                            background: 'rgba(255,255,255,0.2)',
+                            padding: '6px 12px',
+                            borderRadius: '20px',
+                            color: 'white',
+                            fontSize: '0.8rem',
+                            fontWeight: '600',
+                            textTransform: 'uppercase'
+                          }}>
+                            Featured
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Category Items Table */}
+                      <div className="users-table-container" style={{ borderRadius: '0 0 12px 12px', overflow: 'hidden' }}>
+                        <table className="users-table" style={{ marginBottom: 0 }}>
+                          <thead style={{ background: '#f8fafc' }}>
+                            <tr>
+                              <th style={{ background: '#f8fafc', color: '#374151' }}>#</th>
+                              <th style={{ background: '#f8fafc', color: '#374151' }}>Image</th>
+                              <th style={{ background: '#f8fafc', color: '#374151' }}>Name</th>
+                              <th style={{ background: '#f8fafc', color: '#374151' }}>Price</th>
+                              <th style={{ background: '#f8fafc', color: '#374151' }}>Description</th>
+                              <th style={{ background: '#f8fafc', color: '#374151' }}>Status</th>
+                              <th style={{ background: '#f8fafc', color: '#374151' }}>Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {groupedMenu[category].map((item, index) => (
+                              <tr key={item._id} style={{ borderBottom: '1px solid #e5e7eb' }}>
+                                <td style={{ background: 'white' }}>{index + 1}</td>
+                                <td style={{ background: 'white' }}>
+                                  <img 
+                                    src={item.image || 'https://via.placeholder.com/60x60?text=🍕'} 
+                                    alt={item.name}
+                                    style={{
+                                      width: '60px',
+                                      height: '60px',
+                                      objectFit: 'cover',
+                                      borderRadius: '8px',
+                                      border: '2px solid #f3f4f6'
+                                    }}
+                                  />
+                                </td>
+                                <td style={{ fontWeight: '600', color: '#374151', background: 'white' }}>{item.name}</td>
+                                <td style={{ fontWeight: '700', color: '#dc2626', background: 'white' }}>
+                                  {category === 'Special Combo Offer' ? (
+                                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                                      <span style={{ fontSize: '1rem', fontWeight: '700' }}>৳{item.discountedPrice || item.price}</span>
+                                      {item.originalPrice && item.originalPrice !== item.discountedPrice && (
+                                        <span style={{ 
+                                          fontSize: '0.8rem', 
+                                          color: '#9ca3af', 
+                                          textDecoration: 'line-through',
+                                          fontWeight: '500'
+                                        }}>
+                                          ৳{item.originalPrice}
+                                        </span>
+                                      )}
+                                    </div>
+                                  ) : item.prices ? (
+                                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2px' }}>
+                                      {Object.entries(item.prices).map(([size, price], idx) => (
+                                        <span key={size} style={{ 
+                                          fontSize: idx === 0 ? '1rem' : '0.85rem', 
+                                          color: idx === 0 ? '#dc2626' : '#6b7280',
+                                          fontWeight: idx === 0 ? '700' : '600'
+                                        }}>
+                                          {size}: ৳{price}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  ) : (
+                                    `৳${item.price || 'N/A'}`
+                                  )}
+                                </td>
+                                <td style={{ 
+                                  maxWidth: '250px', 
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                  whiteSpace: 'nowrap',
+                                  color: '#6b7280',
+                                  background: 'white'
+                                }}>
+                                  {item.description ? (
+                                    item.description
+                                  ) : (
+                                    <span style={{ 
+                                      color: '#d1d5db', 
+                                      fontStyle: 'italic',
+                                      fontSize: '0.85rem'
+                                    }}>
+                                      No description
+                                    </span>
+                                  )}
+                                </td>
+                                <td style={{ background: 'white' }}>
+                                  <span className={`status-badge ${item.isAvailable !== false ? 'completed' : 'pending'}`}>
+                                    {item.isAvailable !== false ? '✅ Available' : '❌ Unavailable'}
+                                  </span>
+                                </td>
+                                <td style={{ background: 'white' }}>
+                                  <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                                    <button 
+                                      className="make-admin-btn"
+                                      onClick={() => handleEditMenuItem(item)}
+                                      style={{ 
+                                        background: 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+                                        minWidth: '70px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '6px',
+                                        fontSize: '0.85rem'
+                                      }}
+                                    >
+                                      <FaEdit /> Edit
+                                    </button>
+                                    <button 
+                                      className="remove-admin-btn"
+                                      onClick={() => handleDeleteMenuItem(item)}
+                                      style={{ 
+                                        minWidth: '70px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '6px',
+                                        fontSize: '0.85rem'
+                                      }}
+                                    >
+                                      <FaTrash /> Delete
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  ));
+                })()}
               </div>
             )}
           </div>

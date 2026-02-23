@@ -33,13 +33,119 @@ async function run() {
     const usersCollection = database.collection("Users");
     const reviewsCollection = database.collection("reviews");
 
-    // Menu API endpoint
+    // Middleware to verify admin
+    const verifyAdmin = async (req, res, next) => {
+      const email = req.query.email || req.headers.email;
+      if (!email) {
+        return res.status(401).send({ message: 'Unauthorized access - no email provided' });
+      }
+      
+      const user = await usersCollection.findOne({ email: email });
+      if (!user || user.role !== 'admin') {
+        return res.status(403).send({ message: 'Forbidden access - admin only' });
+      }
+      
+      next();
+    };
+
+    // Menu API endpoints
+    
+    // Get all menu items
     app.get('/menu', async (req, res) => {
       try {
         const result = await menuCollection.find().toArray();
         res.send(result);
       } catch (error) {
         res.status(500).send({ message: 'Error fetching menu data', error });
+      }
+    });
+
+    // Add new menu item (admin only)
+    app.post('/menu', verifyAdmin, async (req, res) => {
+      try {
+        const menuItemData = req.body;
+        const menuItem = {
+          ...menuItemData,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        };
+        
+        const result = await menuCollection.insertOne(menuItem);
+        res.status(201).send({ 
+          success: true, 
+          message: 'Menu item added successfully!',
+          menuItemId: result.insertedId
+        });
+      } catch (error) {
+        res.status(500).send({ 
+          success: false, 
+          message: 'Error adding menu item', 
+          error: error.message 
+        });
+      }
+    });
+
+    // Update menu item (admin only)
+    app.patch('/menu/:id', verifyAdmin, async (req, res) => {
+      try {
+        const id = req.params.id;
+        const updateData = req.body;
+        
+        const filter = { _id: new ObjectId(id) };
+        const updateDoc = {
+          $set: {
+            ...updateData,
+            updatedAt: new Date()
+          }
+        };
+        
+        const result = await menuCollection.updateOne(filter, updateDoc);
+        
+        if (result.modifiedCount > 0) {
+          res.send({ 
+            success: true, 
+            message: 'Menu item updated successfully' 
+          });
+        } else {
+          res.status(404).send({ 
+            success: false, 
+            message: 'Menu item not found' 
+          });
+        }
+      } catch (error) {
+        res.status(500).send({ 
+          success: false,
+          message: 'Error updating menu item', 
+          error: error.message 
+        });
+      }
+    });
+
+    // Delete menu item (admin only)
+    app.delete('/menu/:id', verifyAdmin, async (req, res) => {
+      try {
+        const id = req.params.id;
+        const filter = { _id: new ObjectId(id) };
+        
+        const result = await menuCollection.deleteOne(filter);
+        
+        if (result.deletedCount > 0) {
+          res.send({ 
+            success: true, 
+            message: 'Menu item deleted successfully' 
+          });
+        } else {
+          res.status(404).send({ 
+            success: false, 
+            message: 'Menu item not found' 
+          });
+        }
+      } catch (error) {
+        res.status(500).send({ 
+          success: false,
+          message: 'Error deleting menu item', 
+          error: error.message 
+        });
       }
     });
 
@@ -104,21 +210,6 @@ async function run() {
         });
       }
     });
-
-    // Middleware to verify admin
-    const verifyAdmin = async (req, res, next) => {
-      const email = req.query.email || req.headers.email;
-      if (!email) {
-        return res.status(401).send({ message: 'Unauthorized access - no email provided' });
-      }
-      
-      const user = await usersCollection.findOne({ email: email });
-      if (!user || user.role !== 'admin') {
-        return res.status(403).send({ message: 'Forbidden access - admin only' });
-      }
-      
-      next();
-    };
 
     // Get all users (admin only)
     app.get('/users', verifyAdmin, async (req, res) => {
