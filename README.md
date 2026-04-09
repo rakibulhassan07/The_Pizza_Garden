@@ -807,18 +807,6 @@ mongosh
 | **API** | Express.js | Lightweight, flexible, Node.js ecosystem |
 | **State Mgmt** | React Context + React Query | Minimal bundle size, powerful caching |
 
-### Future Roadmap
-
-- 📲 Mobile app (React Native)
-- 💬 Real-time chat support
-- 🎫 Loyalty program system
-- 📈 Advanced analytics with graphs
-- 🤖 AI-powered recommendations
-- 📱 SMS/Email notifications
-- 🗺️ Google Maps integration
-- 💳 Multiple payment gateway support
-
----
 
 ## 📞 Support & Documentation
 
@@ -828,17 +816,7 @@ mongosh
 
 ---
 
-## 📝 License
 
-This project is licensed under the ISC License - see the LICENSE file for details.
-
----
-
-## 👥 Contributors
-
-**Project Team:** The Pizza Garden Development Team
-
----
 
 **Last Updated:** April 2026  
 **Version:** 1.0.0  
